@@ -113,13 +113,13 @@
 
       <div class="relative z-10 max-w-3xl">
         <p class="hero-reveal text-xs font-semibold uppercase tracking-[0.25em] text-zinc-300 mb-3">
-          195 COUNTRIES • EVERY MAJOR CITY • INSTANT PRICING
+          195 COUNTRIES • EVERY MAJOR & OFFBEAT CITY • INSTANT PRICING
         </p>
         <h2 class="hero-reveal text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-white leading-[1.02] mb-4">
           Design Your World.
         </h2>
         <p class="hero-reveal text-zinc-300 text-sm sm:text-lg max-w-xl mb-6 font-normal">
-          Select any country or city on Earth. Customize your exact days, inspect real-time INR pricing, and view a day-by-day sightseeing schedule with photos right inside each day.
+          Pick any country or city—popular or off-the-radar. Set your exact days, see arrival, hotel check-in, daily sightseeing with matching scene photos, and return to Nagpur.
         </p>
 
         <form id="global-search-form" class="hero-reveal flex flex-col sm:flex-row gap-2 max-w-xl">
@@ -301,7 +301,7 @@
     </div>
   </section>
 
-  <!-- Day-by-Day Itinerary with Embedded Sightseeing Photos -->
+  <!-- Day-by-Day Itinerary with Scene-Matched Sightseeing Photos -->
   <section id="itinerary" class="py-12 px-4 sm:px-8 max-w-7xl mx-auto">
     <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
       <div>
@@ -310,12 +310,10 @@
           <span id="itin-days-heading">5-Day</span> Schedule: <span id="itin-dest-heading" class="text-zinc-300">Tokyo, Japan</span>
         </h3>
       </div>
-      <p id="itin-status" class="text-xs text-zinc-400">Arrival, hotel check-in, daily sightseeing & return to Nagpur</p>
+      <p id="itin-status" class="text-xs text-zinc-400">Scene-matched photos for each stop • Arrival to return to Nagpur</p>
     </div>
 
-    <div id="itinerary-list" class="space-y-6">
-      <!-- Day cards with embedded sightseeing photos injected via JS -->
-    </div>
+    <div id="itinerary-list" class="space-y-6"></div>
   </section>
 
   <!-- All Countries & Cities Directory -->
@@ -324,12 +322,13 @@
       <div>
         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">04 / WORLD DIRECTORY</p>
         <h3 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">Every Country & City in the World</h3>
+        <p id="atlas-count-label" class="text-xs text-zinc-400 mt-1">All 195 UN member/observer states plus major & lesser-visited cities</p>
       </div>
       <input
         type="text"
         id="atlas-filter"
-        placeholder="Filter countries or cities (e.g., Europe, India, Brazil, Iceland)..."
-        class="w-full md:w-80 bg-zinc-900 text-white placeholder-zinc-500 px-4 py-2.5 rounded-full border border-white/15 focus:border-white focus:outline-none text-xs sm:text-sm"
+        placeholder="Filter any country or city (e.g., Nauru, Tuvalu, Chad, Almaty, Tromso)..."
+        class="w-full md:w-96 bg-zinc-900 text-white placeholder-zinc-500 px-4 py-2.5 rounded-full border border-white/15 focus:border-white focus:outline-none text-xs sm:text-sm"
       />
     </div>
 
@@ -343,13 +342,13 @@
       <button type="button" onclick="filterRegion('Oceania')" class="region-btn pill-inactive px-4 py-1.5 rounded-full text-xs font-semibold transition">Oceania</button>
     </div>
 
-    <div id="world-atlas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[680px] overflow-y-auto pr-1"></div>
+    <div id="world-atlas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[720px] overflow-y-auto pr-1"></div>
   </section>
 
   <!-- Minimalist Footer -->
   <footer class="border-t border-white/10 py-10 px-4 sm:px-8 max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-zinc-500">
     <span class="font-extrabold text-white tracking-tight uppercase">DREAMWORLDHOLIDAYS</span>
-    <span>100% Direct Global Travel Configurator • All World Countries & Cities</span>
+    <span>100% Direct Global Travel Configurator • Every Country & City</span>
     <span>© 2026 Dreamworldholidays</span>
   </footer>
 
@@ -357,137 +356,217 @@
     const UNSPLASH_ACCESS_KEY = 'UvabKaCOMgTe4-kaXkCB-ZoDLtAMfOZ6i2AK_qsvNI0';
     let currentDestination = 'Tokyo, Japan';
     let activeRegion = 'All';
-    let cachedPhotosForDest = { dest: '', photos: [] };
+    const usedPhotoIdsGlobal = new Set();
+    const stopPhotoCache = new Map();
 
+    // Complete 195-country world atlas (193 UN members + Vatican City + Palestine) with popular & less-visited cities
     const WORLD_ATLAS = [
-      { country: "India", region: "Asia", cities: ["Mumbai", "New Delhi", "Goa", "Jaipur", "Udaipur", "Manali", "Leh Ladakh", "Srinagar Kashmir", "Munnar Kerala", "Varanasi", "Agra", "Bengaluru", "Rishikesh", "Andaman Islands", "Nagpur"] },
-      { country: "Japan", region: "Asia", cities: ["Tokyo", "Kyoto", "Osaka", "Hiroshima", "Sapporo", "Nara", "Hakone", "Fukuoka", "Okinawa"] },
-      { country: "Thailand", region: "Asia", cities: ["Bangkok", "Phuket", "Krabi", "Chiang Mai", "Koh Samui", "Pattaya", "Ayutthaya"] },
-      { country: "Indonesia", region: "Asia", cities: ["Bali", "Ubud", "Jakarta", "Lombok", "Yogyakarta", "Komodo", "Nusa Penida"] },
-      { country: "Singapore", region: "Asia", cities: ["Singapore City", "Marina Bay", "Sentosa Island"] },
-      { country: "Malaysia", region: "Asia", cities: ["Kuala Lumpur", "Langkawi", "Penang", "Kota Kinabalu", "Genting Highlands"] },
-      { country: "Vietnam", region: "Asia", cities: ["Hanoi", "Ho Chi Minh City", "Da Nang", "Ha Long Bay", "Hoi An", "Phu Quoc"] },
-      { country: "South Korea", region: "Asia", cities: ["Seoul", "Busan", "Jeju Island", "Incheon", "Gyeongju"] },
-      { country: "Maldives", region: "Asia", cities: ["Male", "Maafushi", "Baa Atoll", "Ari Atoll", "Addu Atoll"] },
-      { country: "Sri Lanka", region: "Asia", cities: ["Colombo", "Kandy", "Ella", "Galle", "Sigiriya", "Nuwara Eliya"] },
-      { country: "Nepal", region: "Asia", cities: ["Kathmandu", "Pokhara", "Lumbini", "Chitwan", "Everest Base Camp"] },
-      { country: "Bhutan", region: "Asia", cities: ["Thimphu", "Paro", "Punakha", "Bumthang"] },
-      { country: "China", region: "Asia", cities: ["Beijing", "Shanghai", "Hong Kong", "Macau", "Xi'an", "Chengdu", "Guilin", "Shenzhen"] },
-      { country: "Philippines", region: "Asia", cities: ["Manila", "Boracay", "Palawan El Nido", "Cebu", "Siargao"] },
-      { country: "Cambodia", region: "Asia", cities: ["Siem Reap Angkor Wat", "Phnom Penh", "Sihanoukville"] },
-      { country: "Laos", region: "Asia", cities: ["Luang Prabang", "Vientiane", "Vang Vieng"] },
-      { country: "Taiwan", region: "Asia", cities: ["Taipei", "Kaohsiung", "Taichung", "Jiufen"] },
-      { country: "Kazakhstan", region: "Asia", cities: ["Almaty", "Astana", "Shymkent"] },
-      { country: "Uzbekistan", region: "Asia", cities: ["Samarkand", "Tashkent", "Bukhara", "Khiva"] },
-      { country: "Kyrgyzstan", region: "Asia", cities: ["Bishkek", "Issyk-Kul", "Osh"] },
-      { country: "Azerbaijan", region: "Asia", cities: ["Baku", "Gabala", "Sheki"] },
-      { country: "Georgia", region: "Asia", cities: ["Tbilisi", "Batumi", "Kazbegi", "Kutaisi"] },
-      { country: "Armenia", region: "Asia", cities: ["Yerevan", "Dilijan", "Lake Sevan"] },
-      { country: "Mongolia", region: "Asia", cities: ["Ulaanbaatar", "Gobi Desert", "Khuvsgul"] },
-      { country: "Myanmar", region: "Asia", cities: ["Yangon", "Bagan", "Mandalay"] },
-      { country: "Brunei", region: "Asia", cities: ["Bandar Seri Begawan"] },
-      { country: "Timor-Leste", region: "Asia", cities: ["Dili"] },
-      { country: "Switzerland", region: "Europe", cities: ["Zurich", "Interlaken", "Lucerne", "Geneva", "Zermatt", "St. Moritz", "Bern", "Grindelwald"] },
-      { country: "France", region: "Europe", cities: ["Paris", "Nice", "Lyon", "Marseille", "Bordeaux", "Cannes", "Chamonix", "Strasbourg"] },
-      { country: "Italy", region: "Europe", cities: ["Rome", "Venice", "Florence", "Milan", "Amalfi Coast", "Naples", "Lake Como", "Sicily", "Pisa"] },
-      { country: "United Kingdom", region: "Europe", cities: ["London", "Edinburgh", "Manchester", "Oxford", "Bath", "Scottish Highlands", "Liverpool"] },
-      { country: "Spain", region: "Europe", cities: ["Barcelona", "Madrid", "Seville", "Ibiza", "Mallorca", "Granada", "Valencia"] },
-      { country: "Germany", region: "Europe", cities: ["Berlin", "Munich", "Frankfurt", "Hamburg", "Cologne", "Black Forest", "Heidelberg"] },
-      { country: "Greece", region: "Europe", cities: ["Athens", "Santorini", "Mykonos", "Crete", "Rhodes", "Corfu"] },
-      { country: "Netherlands", region: "Europe", cities: ["Amsterdam", "Rotterdam", "The Hague", "Utrecht", "Giethoorn"] },
-      { country: "Austria", region: "Europe", cities: ["Vienna", "Salzburg", "Innsbruck", "Hallstatt"] },
-      { country: "Turkey", region: "Europe", cities: ["Istanbul", "Cappadocia", "Antalya", "Bodrum", "Pamukkale", "Izmir"] },
-      { country: "Iceland", region: "Europe", cities: ["Reykjavik", "Vik", "Akureyri", "Blue Lagoon"] },
-      { country: "Norway", region: "Europe", cities: ["Oslo", "Bergen", "Tromso", "Lofoten Islands", "Geiranger"] },
-      { country: "Sweden", region: "Europe", cities: ["Stockholm", "Gothenburg", "Malmo", "Swedish Lapland"] },
-      { country: "Finland", region: "Europe", cities: ["Helsinki", "Rovaniemi Lapland", "Turku"] },
-      { country: "Denmark", region: "Europe", cities: ["Copenhagen", "Aarhus", "Odense"] },
-      { country: "Portugal", region: "Europe", cities: ["Lisbon", "Porto", "Algarve", "Madeira", "Sintra"] },
-      { country: "Czech Republic", region: "Europe", cities: ["Prague", "Cesky Krumlov", "Brno"] },
-      { country: "Hungary", region: "Europe", cities: ["Budapest", "Debrecen", "Lake Balaton"] },
-      { country: "Croatia", region: "Europe", cities: ["Dubrovnik", "Split", "Zagreb", "Hvar", "Plitvice Lakes"] },
-      { country: "Poland", region: "Europe", cities: ["Warsaw", "Krakow", "Gdansk", "Wroclaw"] },
-      { country: "Belgium", region: "Europe", cities: ["Brussels", "Bruges", "Antwerp", "Ghent"] },
-      { country: "Ireland", region: "Europe", cities: ["Dublin", "Galway", "Cork", "Cliffs of Moher"] },
-      { country: "Scotland", region: "Europe", cities: ["Edinburgh", "Glasgow", "Isle of Skye", "Inverness"] },
-      { country: "Monaco", region: "Europe", cities: ["Monte Carlo", "Monaco-Ville"] },
-      { country: "Malta", region: "Europe", cities: ["Valletta", "Mdina", "Gozo"] },
-      { country: "Montenegro", region: "Europe", cities: ["Kotor", "Budva", "Podgorica"] },
-      { country: "Slovenia", region: "Europe", cities: ["Ljubljana", "Lake Bled", "Piran"] },
-      { country: "Slovakia", region: "Europe", cities: ["Bratislava", "High Tatras"] },
-      { country: "Romania", region: "Europe", cities: ["Bucharest", "Brasov Transylvania", "Sibiu"] },
-      { country: "Bulgaria", region: "Europe", cities: ["Sofia", "Plovdiv", "Varna"] },
-      { country: "Serbia", region: "Europe", cities: ["Belgrade", "Novi Sad"] },
-      { country: "Bosnia & Herzegovina", region: "Europe", cities: ["Sarajevo", "Mostar"] },
-      { country: "Albania", region: "Europe", cities: ["Tirana", "Ksamil", "Berat"] },
-      { country: "Estonia", region: "Europe", cities: ["Tallinn", "Tartu"] },
-      { country: "Latvia", region: "Europe", cities: ["Riga", "Jurmala"] },
-      { country: "Lithuania", region: "Europe", cities: ["Vilnius", "Kaunas"] },
-      { country: "Luxembourg", region: "Europe", cities: ["Luxembourg City", "Vianden"] },
-      { country: "Cyprus", region: "Europe", cities: ["Paphos", "Limassol", "Larnaca"] },
-      { country: "Andorra", region: "Europe", cities: ["Andorra la Vella"] },
-      { country: "Liechtenstein", region: "Europe", cities: ["Vaduz"] },
-      { country: "San Marino", region: "Europe", cities: ["San Marino City"] },
+      // ASIA (47)
+      { country: "Afghanistan", region: "Asia", cities: ["Kabul", "Herat", "Mazar-i-Sharif", "Bamiyan"] },
+      { country: "Armenia", region: "Asia", cities: ["Yerevan", "Gyumri", "Dilijan", "Lake Sevan", "Goris"] },
+      { country: "Azerbaijan", region: "Asia", cities: ["Baku", "Gabala", "Sheki", "Lankaran", "Ganja"] },
+      { country: "Bangladesh", region: "Asia", cities: ["Dhaka", "Chittagong", "Sylhet", "Cox's Bazar", "Khulna"] },
+      { country: "Bhutan", region: "Asia", cities: ["Thimphu", "Paro", "Punakha", "Bumthang", "Phobjikha"] },
+      { country: "Brunei", region: "Asia", cities: ["Bandar Seri Begawan", "Tutong", "Temburong"] },
+      { country: "Cambodia", region: "Asia", cities: ["Siem Reap", "Phnom Penh", "Battambang", "Kampot", "Sihanoukville"] },
+      { country: "China", region: "Asia", cities: ["Beijing", "Shanghai", "Hong Kong", "Macau", "Xi'an", "Chengdu", "Guilin", "Harbin", "Urumqi", "Lhasa"] },
+      { country: "Cyprus", region: "Asia", cities: ["Nicosia", "Limassol", "Paphos", "Larnaca"] },
+      { country: "Georgia", region: "Asia", cities: ["Tbilisi", "Batumi", "Kazbegi", "Kutaisi", "Mestia"] },
+      { country: "India", region: "Asia", cities: ["Nagpur", "Mumbai", "New Delhi", "Bengaluru", "Goa", "Jaipur", "Udaipur", "Manali", "Leh Ladakh", "Srinagar", "Munnar", "Varanasi", "Agra", "Rishikesh", "Andaman Islands", "Shillong", "Tawang", "Jamshedpur", "Raipur", "Bhubaneswar", "Madurai", "Mysuru"] },
+      { country: "Indonesia", region: "Asia", cities: ["Jakarta", "Bali", "Ubud", "Surabaya", "Yogyakarta", "Lombok", "Makassar", "Bandung", "Komodo"] },
+      { country: "Japan", region: "Asia", cities: ["Tokyo", "Kyoto", "Osaka", "Hiroshima", "Sapporo", "Nara", "Hakone", "Fukuoka", "Kanazawa", "Sendai"] },
+      { country: "Kazakhstan", region: "Asia", cities: ["Almaty", "Astana", "Shymkent", "Aktau", "Turkistan"] },
+      { country: "Kyrgyzstan", region: "Asia", cities: ["Bishkek", "Osh", "Karakol", "Cholpon-Ata", "Naryn"] },
+      { country: "Laos", region: "Asia", cities: ["Vientiane", "Luang Prabang", "Pakse", "Vang Vieng", "Savannakhet"] },
+      { country: "Malaysia", region: "Asia", cities: ["Kuala Lumpur", "George Town Penang", "Langkawi", "Kota Kinabalu", "Melaka", "Ipoh", "Kuching"] },
+      { country: "Maldives", region: "Asia", cities: ["Male", "Addu City", "Maafushi", "Baa Atoll"] },
+      { country: "Mongolia", region: "Asia", cities: ["Ulaanbaatar", "Erdenet", "Darkhan", "Moron", "Dalanzadgad"] },
+      { country: "Myanmar", region: "Asia", cities: ["Yangon", "Mandalay", "Naypyidaw", "Bagan", "Inle Lake"] },
+      { country: "Nepal", region: "Asia", cities: ["Kathmandu", "Pokhara", "Lalitpur", "Bhaktapur", "Lumbini", "Janakpur", "Nepalgunj"] },
+      { country: "North Korea", region: "Asia", cities: ["Pyongyang", "Rason", "Wonsan", "Kaesong"] },
+      { country: "Pakistan", region: "Asia", cities: ["Islamabad", "Lahore", "Karachi", "Hunza", "Skardu", "Multan", "Peshawar"] },
+      { country: "Philippines", region: "Asia", cities: ["Manila", "Cebu City", "Davao", "Palawan El Nido", "Boracay", "Iloilo", "Baguio"] },
+      { country: "Singapore", region: "Asia", cities: ["Singapore City", "Jurong", "Sentosa"] },
+      { country: "South Korea", region: "Asia", cities: ["Seoul", "Busan", "Incheon", "Daegu", "Gyeongju", "Jeju City", "Suwon"] },
+      { country: "Sri Lanka", region: "Asia", cities: ["Colombo", "Kandy", "Galle", "Jaffna", "Ella", "Anuradhapura", "Trincomalee"] },
+      { country: "Tajikistan", region: "Asia", cities: ["Dushanbe", "Khujand", "Khorog", "Kulob", "Panjakent"] },
+      { country: "Thailand", region: "Asia", cities: ["Bangkok", "Chiang Mai", "Phuket", "Krabi", "Pattaya", "Ayutthaya", "Hat Yai", "Koh Samui"] },
+      { country: "Timor-Leste", region: "Asia", cities: ["Dili", "Baucau", "Maliana", "Suai"] },
+      { country: "Turkmenistan", region: "Asia", cities: ["Ashgabat", "Turkmenabat", "Mary", "Dashoguz", "Turkmenbashi"] },
+      { country: "Uzbekistan", region: "Asia", cities: ["Tashkent", "Samarkand", "Bukhara", "Khiva", "Fergana", "Nukus"] },
+      { country: "Vietnam", region: "Asia", cities: ["Hanoi", "Ho Chi Minh City", "Da Nang", "Hoi An", "Hue", "Nha Trang", "Ha Long", "Can Tho"] },
+
+      // MIDDLE EAST (12)
+      { country: "Bahrain", region: "Middle East", cities: ["Manama", "Muharraq", "Riffa", "Isa Town"] },
+      { country: "Iran", region: "Middle East", cities: ["Tehran", "Isfahan", "Shiraz", "Tabriz", "Mashhad", "Yazd"] },
+      { country: "Iraq", region: "Middle East", cities: ["Baghdad", "Erbil", "Najaf", "Karbala", "Basra"] },
+      { country: "Israel", region: "Middle East", cities: ["Jerusalem", "Tel Aviv", "Haifa", "Eilat", "Nazareth"] },
+      { country: "Jordan", region: "Middle East", cities: ["Amman", "Petra", "Aqaba", "Jerash", "Madaba"] },
+      { country: "Kuwait", region: "Middle East", cities: ["Kuwait City", "Hawalli", "Salmiya", "Al Jahra"] },
+      { country: "Lebanon", region: "Middle East", cities: ["Beirut", "Byblos", "Tripoli", "Sidon", "Zahle"] },
+      { country: "Oman", region: "Middle East", cities: ["Muscat", "Salalah", "Nizwa", "Sohar", "Sur"] },
+      { country: "Palestine", region: "Middle East", cities: ["Ramallah", "Bethlehem", "Hebron", "Nablus", "Jericho"] },
+      { country: "Qatar", region: "Middle East", cities: ["Doha", "Al Rayyan", "Al Wakrah", "Lusail", "Al Khor"] },
+      { country: "Saudi Arabia", region: "Middle East", cities: ["Riyadh", "Jeddah", "Mecca", "Medina", "AlUla", "Dammam", "Abha"] },
+      { country: "Syria", region: "Middle East", cities: ["Damascus", "Aleppo", "Homs", "Latakia", "Palmyra"] },
+      { country: "United Arab Emirates", region: "Middle East", cities: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah", "Fujairah", "Al Ain"] },
+      { country: "Yemen", region: "Middle East", cities: ["Sana'a", "Aden", "Taiz", "Socotra", "Mukalla"] },
+
+      // EUROPE (45)
+      { country: "Albania", region: "Europe", cities: ["Tirana", "Durres", "Shkoder", "Berat", "Saranda", "Gjirokaster"] },
+      { country: "Andorra", region: "Europe", cities: ["Andorra la Vella", "Escaldes-Engordany", "Encamp", "Ordino"] },
+      { country: "Austria", region: "Europe", cities: ["Vienna", "Salzburg", "Innsbruck", "Graz", "Hallstatt", "Linz"] },
+      { country: "Belarus", region: "Europe", cities: ["Minsk", "Brest", "Grodno", "Vitebsk", "Gomel"] },
+      { country: "Belgium", region: "Europe", cities: ["Brussels", "Bruges", "Antwerp", "Ghent", "Leuven", "Namur"] },
+      { country: "Bosnia and Herzegovina", region: "Europe", cities: ["Sarajevo", "Mostar", "Banja Luka", "Tuzla", "Trebinje"] },
+      { country: "Bulgaria", region: "Europe", cities: ["Sofia", "Plovdiv", "Varna", "Burgas", "Veliko Tarnovo"] },
+      { country: "Croatia", region: "Europe", cities: ["Zagreb", "Dubrovnik", "Split", "Rijeka", "Zadar", "Pula"] },
+      { country: "Czechia", region: "Europe", cities: ["Prague", "Brno", "Plzen", "Cesky Krumlov", "Olomouc"] },
+      { country: "Denmark", region: "Europe", cities: ["Copenhagen", "Aarhus", "Odense", "Aalborg", "Roskilde"] },
+      { country: "Estonia", region: "Europe", cities: ["Tallinn", "Tartu", "Narva", "Parnu"] },
+      { country: "Finland", region: "Europe", cities: ["Helsinki", "Espoo", "Tampere", "Turku", "Rovaniemi", "Oulu"] },
+      { country: "France", region: "Europe", cities: ["Paris", "Lyon", "Marseille", "Nice", "Toulouse", "Bordeaux", "Strasbourg", "Nantes", "Lille", "Annecy"] },
+      { country: "Germany", region: "Europe", cities: ["Berlin", "Munich", "Hamburg", "Frankfurt", "Cologne", "Stuttgart", "Dresden", "Leipzig", "Heidelberg"] },
+      { country: "Greece", region: "Europe", cities: ["Athens", "Thessaloniki", "Patras", "Heraklion", "Santorini", "Rhodes", "Corfu", "Ioannina"] },
+      { country: "Hungary", region: "Europe", cities: ["Budapest", "Debrecen", "Szeged", "Pecs", "Gyor", "Eger"] },
+      { country: "Iceland", region: "Europe", cities: ["Reykjavik", "Akureyri", "Kopavogur", "Hafnarfjordur", "Vik"] },
+      { country: "Ireland", region: "Europe", cities: ["Dublin", "Cork", "Galway", "Limerick", "Kilkenny", "Waterford"] },
+      { country: "Italy", region: "Europe", cities: ["Rome", "Milan", "Naples", "Turin", "Florence", "Venice", "Bologna", "Palermo", "Verona", "Genoa"] },
+      { country: "Latvia", region: "Europe", cities: ["Riga", "Daugavpils", "Liepaja", "Jelgava", "Jurmala"] },
+      { country: "Liechtenstein", region: "Europe", cities: ["Vaduz", "Schaan", "Triesen", "Balzers"] },
+      { country: "Lithuania", region: "Europe", cities: ["Vilnius", "Kaunas", "Klaipeda", "Siauliai", "Trakai"] },
+      { country: "Luxembourg", region: "Europe", cities: ["Luxembourg City", "Esch-sur-Alzette", "Differdange", "Vianden"] },
+      { country: "Malta", region: "Europe", cities: ["Valletta", "Birkirkara", "Mosta", "Sliema", "Mdina", "Victoria Gozo"] },
+      { country: "Moldova", region: "Europe", cities: ["Chisinau", "Tiraspol", "Balti", "Orhei", "Soroca"] },
+      { country: "Monaco", region: "Europe", cities: ["Monte Carlo", "La Condamine", "Fontvieille"] },
+      { country: "Montenegro", region: "Europe", cities: ["Podgorica", "Niksic", "Kotor", "Budva", "Bar", "Cetinje"] },
+      { country: "Netherlands", region: "Europe", cities: ["Amsterdam", "Rotterdam", "The Hague", "Utrecht", "Eindhoven", "Groningen", "Maastricht"] },
+      { country: "North Macedonia", region: "Europe", cities: ["Skopje", "Bitola", "Kumanovo", "Ohrid", "Tetovo"] },
+      { country: "Norway", region: "Europe", cities: ["Oslo", "Bergen", "Trondheim", "Stavanger", "Tromso", "Drammen"] },
+      { country: "Poland", region: "Europe", cities: ["Warsaw", "Krakow", "Lodz", "Wroclaw", "Poznan", "Gdansk", "Szczecin"] },
+      { country: "Portugal", region: "Europe", cities: ["Lisbon", "Porto", "Braga", "Coimbra", "Faro", "Funchal Madeira"] },
+      { country: "Romania", region: "Europe", cities: ["Bucharest", "Cluj-Napoca", "Timisoara", "Iasi", "Constanta", "Brasov", "Sibiu"] },
+      { country: "Russia", region: "Europe", cities: ["Moscow", "Saint Petersburg", "Novosibirsk", "Yekaterinburg", "Kazan", "Nizhny Novgorod", "Vladivostok", "Sochi", "Irkutsk"] },
+      { country: "San Marino", region: "Europe", cities: ["San Marino", "Serravalle", "Borgo Maggiore"] },
+      { country: "Serbia", region: "Europe", cities: ["Belgrade", "Novi Sad", "Nis", "Kragujevac", "Subotica"] },
+      { country: "Slovakia", region: "Europe", cities: ["Bratislava", "Kosice", "Presov", "Zilina", "Banska Bystrica"] },
+      { country: "Slovenia", region: "Europe", cities: ["Ljubljana", "Maribor", "Celje", "Kranj", "Koper", "Bled"] },
+      { country: "Spain", region: "Europe", cities: ["Madrid", "Barcelona", "Valencia", "Seville", "Zaragoza", "Malaga", "Bilbao", "Granada", "Palma de Mallorca"] },
+      { country: "Sweden", region: "Europe", cities: ["Stockholm", "Gothenburg", "Malmo", "Uppsala", "Vasteras", "Kiruna"] },
+      { country: "Switzerland", region: "Europe", cities: ["Zurich", "Geneva", "Basel", "Lausanne", "Bern", "Lucerne", "Interlaken", "Zermatt"] },
+      { country: "Turkey", region: "Europe", cities: ["Istanbul", "Ankara", "Izmir", "Bursa", "Antalya", "Adana", "Gaziantep", "Cappadocia", "Konya"] },
+      { country: "Ukraine", region: "Europe", cities: ["Kyiv", "Kharkiv", "Odesa", "Dnipro", "Lviv", "Zaporizhzhia"] },
+      { country: "United Kingdom", region: "Europe", cities: ["London", "Birmingham", "Manchester", "Glasgow", "Edinburgh", "Liverpool", "Leeds", "Bristol", "Belfast", "Cardiff"] },
       { country: "Vatican City", region: "Europe", cities: ["Vatican City"] },
-      { country: "Ukraine", region: "Europe", cities: ["Kyiv", "Lviv"] },
-      { country: "United Arab Emirates", region: "Middle East", cities: ["Dubai", "Abu Dhabi", "Sharjah", "Ras Al Khaimah", "Fujairah"] },
-      { country: "Saudi Arabia", region: "Middle East", cities: ["Riyadh", "Jeddah", "AlUla", "Mecca", "Medina", "Neom"] },
-      { country: "Qatar", region: "Middle East", cities: ["Doha", "Lusail", "Al Wakrah"] },
-      { country: "Oman", region: "Middle East", cities: ["Muscat", "Salalah", "Nizwa", "Wahiba Sands"] },
-      { country: "Jordan", region: "Middle East", cities: ["Amman", "Petra", "Wadi Rum", "Dead Sea"] },
-      { country: "Bahrain", region: "Middle East", cities: ["Manama", "Muharraq"] },
-      { country: "Kuwait", region: "Middle East", cities: ["Kuwait City"] },
-      { country: "Israel", region: "Middle East", cities: ["Jerusalem", "Tel Aviv", "Haifa"] },
-      { country: "Lebanon", region: "Middle East", cities: ["Beirut", "Byblos", "Baalbek"] },
-      { country: "Iran", region: "Middle East", cities: ["Tehran", "Isfahan", "Shiraz"] },
-      { country: "United States", region: "Americas", cities: ["New York City", "Los Angeles", "Las Vegas", "Miami", "San Francisco", "Chicago", "Orlando", "Hawaii Honolulu", "Seattle", "Grand Canyon"] },
-      { country: "Canada", region: "Americas", cities: ["Toronto", "Vancouver", "Banff", "Montreal", "Quebec City", "Niagara Falls", "Calgary"] },
-      { country: "Brazil", region: "Americas", cities: ["Rio de Janeiro", "Sao Paulo", "Iguazu Falls", "Salvador", "Manaus Amazon"] },
-      { country: "Mexico", region: "Americas", cities: ["Cancun", "Mexico City", "Tulum", "Cabo San Lucas", "Playa del Carmen", "Oaxaca"] },
-      { country: "Argentina", region: "Americas", cities: ["Buenos Aires", "Patagonia El Calafate", "Mendoza", "Bariloche"] },
-      { country: "Peru", region: "Americas", cities: ["Cusco", "Machu Picchu", "Lima", "Sacred Valley"] },
-      { country: "Chile", region: "Americas", cities: ["Santiago", "Atacama Desert", "Torres del Paine", "Valparaiso"] },
-      { country: "Colombia", region: "Americas", cities: ["Cartagena", "Medellin", "Bogota"] },
-      { country: "Costa Rica", region: "Americas", cities: ["San Jose", "La Fortuna Arenal", "Manuel Antonio", "Tamarindo"] },
-      { country: "Cuba", region: "Americas", cities: ["Havana", "Varadero", "Trinidad"] },
-      { country: "Jamaica", region: "Americas", cities: ["Montego Bay", "Negril", "Ocho Rios"] },
-      { country: "Bahamas", region: "Americas", cities: ["Nassau", "Exuma", "Harbour Island"] },
-      { country: "Dominican Republic", region: "Americas", cities: ["Punta Cana", "Santo Domingo"] },
-      { country: "Panama", region: "Americas", cities: ["Panama City", "Bocas del Toro"] },
-      { country: "Ecuador", region: "Americas", cities: ["Quito", "Galapagos Islands", "Cuenca"] },
-      { country: "Bolivia", region: "Americas", cities: ["La Paz", "Salar de Uyuni"] },
-      { country: "Uruguay", region: "Americas", cities: ["Montevideo", "Punta del Este"] },
-      { country: "Barbados", region: "Americas", cities: ["Bridgetown"] },
-      { country: "Saint Lucia", region: "Americas", cities: ["Soufriere", "Castries"] },
-      { country: "Trinidad & Tobago", region: "Americas", cities: ["Port of Spain"] },
-      { country: "Guatemala", region: "Americas", cities: ["Antigua Guatemala", "Tikal"] },
-      { country: "Belize", region: "Americas", cities: ["Ambergris Caye", "Belize City"] },
-      { country: "Egypt", region: "Africa", cities: ["Cairo", "Giza Pyramids", "Luxor", "Aswan", "Sharm El Sheikh", "Hurghada"] },
-      { country: "South Africa", region: "Africa", cities: ["Cape Town", "Johannesburg", "Kruger National Park", "Durban", "Garden Route"] },
-      { country: "Morocco", region: "Africa", cities: ["Marrakech", "Casablanca", "Fes", "Chefchaouen", "Sahara Merzouga"] },
-      { country: "Kenya", region: "Africa", cities: ["Nairobi", "Maasai Mara", "Mombasa", "Amboseli"] },
-      { country: "Tanzania", region: "Africa", cities: ["Zanzibar", "Serengeti", "Kilimanjaro", "Ngorongoro"] },
-      { country: "Mauritius", region: "Africa", cities: ["Port Louis", "Grand Baie", "Le Morne"] },
-      { country: "Seychelles", region: "Africa", cities: ["Mahe", "Praslin", "La Digue"] },
-      { country: "Namibia", region: "Africa", cities: ["Windhoek", "Sossusvlei", "Swakopmund"] },
-      { country: "Botswana", region: "Africa", cities: ["Okavango Delta", "Chobe", "Maun"] },
-      { country: "Rwanda", region: "Africa", cities: ["Kigali", "Volcanoes National Park"] },
-      { country: "Uganda", region: "Africa", cities: ["Kampala", "Entebbe", "Bwindi"] },
-      { country: "Zambia", region: "Africa", cities: ["Livingstone Victoria Falls", "Lusaka"] },
-      { country: "Zimbabwe", region: "Africa", cities: ["Victoria Falls", "Harare"] },
-      { country: "Tunisia", region: "Africa", cities: ["Tunis", "Sidi Bou Said", "Djerba"] },
-      { country: "Ethiopia", region: "Africa", cities: ["Addis Ababa", "Lalibela"] },
-      { country: "Ghana", region: "Africa", cities: ["Accra", "Cape Coast"] },
-      { country: "Nigeria", region: "Africa", cities: ["Lagos", "Abuja"] },
-      { country: "Madagascar", region: "Africa", cities: ["Antananarivo", "Nosy Be", "Avenue of the Baobabs"] },
-      { country: "Australia", region: "Oceania", cities: ["Sydney", "Melbourne", "Gold Coast", "Brisbane", "Perth", "Cairns Great Barrier Reef", "Adelaide"] },
-      { country: "New Zealand", region: "Oceania", cities: ["Queenstown", "Auckland", "Rotorua", "Milford Sound", "Wellington", "Christchurch"] },
-      { country: "Fiji", region: "Oceania", cities: ["Nadi", "Denarau Island", "Mamanuca Islands"] },
-      { country: "French Polynesia", region: "Oceania", cities: ["Bora Bora", "Tahiti", "Moorea"] },
-      { country: "Samoa", region: "Oceania", cities: ["Apia"] },
-      { country: "Vanuatu", region: "Oceania", cities: ["Port Vila"] },
-      { country: "Cook Islands", region: "Oceania", cities: ["Rarotonga", "Aitutaki"] },
-      { country: "Palau", region: "Oceania", cities: ["Koror", "Rock Islands"] }
+
+      // AFRICA (54)
+      { country: "Algeria", region: "Africa", cities: ["Algiers", "Oran", "Constantine", "Annaba", "Ghardaia", "Tamanrasset"] },
+      { country: "Angola", region: "Africa", cities: ["Luanda", "Huambo", "Lobito", "Benguela", "Lubango"] },
+      { country: "Benin", region: "Africa", cities: ["Porto-Novo", "Cotonou", "Parakou", "Abomey", "Ouidah"] },
+      { country: "Botswana", region: "Africa", cities: ["Gaborone", "Francistown", "Maun", "Kasane", "Serowe"] },
+      { country: "Burkina Faso", region: "Africa", cities: ["Ouagadougou", "Bobo-Dioulasso", "Koudougou", "Banfora"] },
+      { country: "Burundi", region: "Africa", cities: ["Gitega", "Bujumbura", "Ngozi", "Rumonge"] },
+      { country: "Cabo Verde", region: "Africa", cities: ["Praia", "Mindelo", "Santa Maria", "Assomada"] },
+      { country: "Cameroon", region: "Africa", cities: ["Yaounde", "Douala", "Bamenda", "Garoua", "Kribi", "Buea"] },
+      { country: "Central African Republic", region: "Africa", cities: ["Bangui", "Bimbo", "Berberati", "Bouar"] },
+      { country: "Chad", region: "Africa", cities: ["N'Djamena", "Moundou", "Sarh", "Abeche"] },
+      { country: "Comoros", region: "Africa", cities: ["Moroni", "Mutsamudu", "Fomboni", "Domoni"] },
+      { country: "Congo (Congo-Brazzaville)", region: "Africa", cities: ["Brazzaville", "Pointe-Noire", "Dolisie", "Nkayi"] },
+      { country: "Côte d'Ivoire", region: "Africa", cities: ["Abidjan", "Yamoussoukro", "Bouake", "San-Pedro", "Grand-Bassam"] },
+      { country: "Democratic Republic of the Congo", region: "Africa", cities: ["Kinshasa", "Lubumbashi", "Mbuji-Mayi", "Goma", "Kisangani"] },
+      { country: "Djibouti", region: "Africa", cities: ["Djibouti City", "Ali Sabieh", "Tadjoura", "Obock"] },
+      { country: "Egypt", region: "Africa", cities: ["Cairo", "Alexandria", "Giza", "Luxor", "Aswan", "Port Said", "Suez", "Sharm El Sheikh"] },
+      { country: "Equatorial Guinea", region: "Africa", cities: ["Malabo", "Bata", "Ebebiyin", "Ciudad de la Paz"] },
+      { country: "Eritrea", region: "Africa", cities: ["Asmara", "Keren", "Massawa", "Assab"] },
+      { country: "Eswatini", region: "Africa", cities: ["Mbabane", "Manzini", "Lobamba", "Big Bend"] },
+      { country: "Ethiopia", region: "Africa", cities: ["Addis Ababa", "Gondar", "Mekelle", "Dire Dawa", "Hawassa", "Bahir Dar", "Axum"] },
+      { country: "Gabon", region: "Africa", cities: ["Libreville", "Port-Gentil", "Franceville", "Oyem"] },
+      { country: "Gambia", region: "Africa", cities: ["Banjul", "Serekunda", "Brikama", "Bakau"] },
+      { country: "Ghana", region: "Africa", cities: ["Accra", "Kumasi", "Tamale", "Sekondi-Takoradi", "Cape Coast"] },
+      { country: "Guinea", region: "Africa", cities: ["Conakry", "Nzerekore", "Kankan", "Kindia", "Labe"] },
+      { country: "Guinea-Bissau", region: "Africa", cities: ["Bissau", "Bafata", "Gabu", "Cacheu"] },
+      { country: "Kenya", region: "Africa", cities: ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret", "Lamu", "Naivasha"] },
+      { country: "Lesotho", region: "Africa", cities: ["Maseru", "Teyateyaneng", "Mafeteng", "Hlotse"] },
+      { country: "Liberia", region: "Africa", cities: ["Monrovia", "Gbarnga", "Buchanan", "Kakata"] },
+      { country: "Libya", region: "Africa", cities: ["Tripoli", "Benghazi", "Misrata", "Sabha", "Ghadames"] },
+      { country: "Madagascar", region: "Africa", cities: ["Antananarivo", "Toamasina", "Antsirabe", "Mahajanga", "Fianarantsoa", "Nosy Be"] },
+      { country: "Malawi", region: "Africa", cities: ["Lilongwe", "Blantyre", "Mzuzu", "Zomba", "Mangochi"] },
+      { country: "Mali", region: "Africa", cities: ["Bamako", "Sikasso", "Segou", "Mopti", "Timbuktu"] },
+      { country: "Mauritania", region: "Africa", cities: ["Nouakchott", "Nouadhibou", "Kaedi", "Zouerate", "Atar"] },
+      { country: "Mauritius", region: "Africa", cities: ["Port Louis", "Curepipe", "Quatre Bornes", "Grand Baie", "Mahebourg"] },
+      { country: "Morocco", region: "Africa", cities: ["Casablanca", "Rabat", "Marrakech", "Fes", "Tangier", "Agadir", "Chefchaouen", "Meknes"] },
+      { country: "Mozambique", region: "Africa", cities: ["Maputo", "Matola", "Beira", "Nampula", "Pemba", "Vilankulo"] },
+      { country: "Namibia", region: "Africa", cities: ["Windhoek", "Walvis Bay", "Swakopmund", "Rundu", "Oshakati"] },
+      { country: "Niger", region: "Africa", cities: ["Niamey", "Zinder", "Maradi", "Agadez", "Tahoua"] },
+      { country: "Nigeria", region: "Africa", cities: ["Lagos", "Abuja", "Kano", "Ibadan", "Port Harcourt", "Benin City", "Enugu"] },
+      { country: "Rwanda", region: "Africa", cities: ["Kigali", "Butare Huye", "Gisenyi Rubavu", "Musanze Ruhengeri"] },
+      { country: "Sao Tome and Principe", region: "Africa", cities: ["Sao Tome", "Santo Antonio", "Neves", "Trindade"] },
+      { country: "Senegal", region: "Africa", cities: ["Dakar", "Touba", "Thies", "Saint-Louis", "Ziguinchor"] },
+      { country: "Seychelles", region: "Africa", cities: ["Victoria", "Beau Vallon", "Anse Royale", "La Digue"] },
+      { country: "Sierra Leone", region: "Africa", cities: ["Freetown", "Bo", "Kenema", "Makeni", "Koidu"] },
+      { country: "Somalia", region: "Africa", cities: ["Mogadishu", "Hargeisa", "Bosaso", "Berbera", "Kismayo"] },
+      { country: "South Africa", region: "Africa", cities: ["Johannesburg", "Cape Town", "Durban", "Pretoria", "Port Elizabeth Gqeberha", "Bloemfontein", "Stellenbosch"] },
+      { country: "South Sudan", region: "Africa", cities: ["Juba", "Wau", "Malakal", "Bor", "Yei"] },
+      { country: "Sudan", region: "Africa", cities: ["Khartoum", "Omdurman", "Port Sudan", "Nyala", "Kassala"] },
+      { country: "Tanzania", region: "Africa", cities: ["Dodoma", "Dar es Salaam", "Mwanza", "Arusha", "Zanzibar City", "Mbeya"] },
+      { country: "Togo", region: "Africa", cities: ["Lome", "Sokode", "Kara", "Kpalime", "Atakpame"] },
+      { country: "Tunisia", region: "Africa", cities: ["Tunis", "Sfax", "Sousse", "Kairouan", "Bizerte", "Djerba"] },
+      { country: "Uganda", region: "Africa", cities: ["Kampala", "Gulu", "Lira", "Mbarara", "Entebbe", "Jinja"] },
+      { country: "Zambia", region: "Africa", cities: ["Lusaka", "Kitwe", "Ndola", "Livingstone", "Chipata"] },
+      { country: "Zimbabwe", region: "Africa", cities: ["Harare", "Bulawayo", "Mutare", "Gweru", "Victoria Falls"] },
+
+      // AMERICAS (35)
+      { country: "Antigua and Barbuda", region: "Americas", cities: ["Saint John's", "All Saints", "Liberta", "English Harbour"] },
+      { country: "Argentina", region: "Americas", cities: ["Buenos Aires", "Cordoba", "Rosario", "Mendoza", "Bariloche", "Salta", "Ushuaia"] },
+      { country: "Bahamas", region: "Americas", cities: ["Nassau", "Freeport", "West End", "Marsh Harbour"] },
+      { country: "Barbados", region: "Americas", cities: ["Bridgetown", "Speightstown", "Oistins", "Holetown"] },
+      { country: "Belize", region: "Americas", cities: ["Belmopan", "Belize City", "San Ignacio", "San Pedro", "Dangriga"] },
+      { country: "Bolivia", region: "Americas", cities: ["La Paz", "Sucre", "Santa Cruz de la Sierra", "Cochabamba", "Potosi", "Uyuni"] },
+      { country: "Brazil", region: "Americas", cities: ["Sao Paulo", "Rio de Janeiro", "Brasilia", "Salvador", "Fortaleza", "Belo Horizonte", "Manaus", "Curitiba", "Recife"] },
+      { country: "Canada", region: "Americas", cities: ["Toronto", "Montreal", "Vancouver", "Calgary", "Edmonton", "Ottawa", "Winnipeg", "Quebec City", "Halifax"] },
+      { country: "Chile", region: "Americas", cities: ["Santiago", "Valparaiso", "Concepcion", "Antofagasta", "Vina del Mar", "Puerto Natales", "San Pedro de Atacama"] },
+      { country: "Colombia", region: "Americas", cities: ["Bogota", "Medellin", "Cali", "Barranquilla", "Cartagena", "Bucaramanga", "Santa Marta"] },
+      { country: "Costa Rica", region: "Americas", cities: ["San Jose", "Alajuela", "Cartago", "Liberia", "La Fortuna", "Tamarindo"] },
+      { country: "Cuba", region: "Americas", cities: ["Havana", "Santiago de Cuba", "Camaguey", "Holguin", "Santa Clara", "Trinidad"] },
+      { country: "Dominica", region: "Americas", cities: ["Roseau", "Portsmouth", "Marigot", "Berekua"] },
+      { country: "Dominican Republic", region: "Americas", cities: ["Santo Domingo", "Santiago de los Caballeros", "La Romana", "Puerto Plata", "Punta Cana"] },
+      { country: "Ecuador", region: "Americas", cities: ["Quito", "Guayaquil", "Cuenca", "Santo Domingo", "Manta", "Puerto Ayora"] },
+      { country: "El Salvador", region: "Americas", cities: ["San Salvador", "Santa Ana", "San Miguel", "Soyapango", "Suchitoto"] },
+      { country: "Grenada", region: "Americas", cities: ["Saint George's", "Gouyave", "Grenville", "Victoria"] },
+      { country: "Guatemala", region: "Americas", cities: ["Guatemala City", "Mixco", "Villa Nueva", "Quetzaltenango", "Antigua Guatemala", "Flores"] },
+      { country: "Guyana", region: "Americas", cities: ["Georgetown", "Linden", "New Amsterdam", "Anna Regina"] },
+      { country: "Haiti", region: "Americas", cities: ["Port-au-Prince", "Cap-Haitien", "Carrefour", "Les Cayes", "Jacmel"] },
+      { country: "Honduras", region: "Americas", cities: ["Tegucigalpa", "San Pedro Sula", "Choloma", "La Ceiba", "Copan Ruinas"] },
+      { country: "Jamaica", region: "Americas", cities: ["Kingston", "Portmore", "Montego Bay", "Spanish Town", "Ocho Rios", "Negril"] },
+      { country: "Mexico", region: "Americas", cities: ["Mexico City", "Guadalajara", "Monterrey", "Puebla", "Tijuana", "Merida", "Cancun", "Oaxaca", "Guanajuato"] },
+      { country: "Nicaragua", region: "Americas", cities: ["Managua", "Leon", "Masaya", "Granada", "Matagalpa"] },
+      { country: "Panama", region: "Americas", cities: ["Panama City", "San Miguelito", "David", "Colon", "Boquete", "Bocas del Toro"] },
+      { country: "Paraguay", region: "Americas", cities: ["Asuncion", "Ciudad del Este", "Luque", "San Lorenzo", "Encarnacion"] },
+      { country: "Peru", region: "Americas", cities: ["Lima", "Arequipa", "Trujillo", "Chiclayo", "Cusco", "Iquitos", "Puno"] },
+      { country: "Saint Kitts and Nevis", region: "Americas", cities: ["Basseterre", "Charlestown", "Sandy Point Town", "Cayon"] },
+      { country: "Saint Lucia", region: "Americas", cities: ["Castries", "Gros Islet", "Vieux Fort", "Soufriere"] },
+      { country: "Saint Vincent and the Grenadines", region: "Americas", cities: ["Kingstown", "Georgetown", "Barrouallie", "Bequia"] },
+      { country: "Suriname", region: "Americas", cities: ["Paramaribo", "Lelydorp", "Nieuw Nickerie", "Moengo"] },
+      { country: "Trinidad and Tobago", region: "Americas", cities: ["Port of Spain", "San Fernando", "Chaguanas", "Arima", "Scarborough"] },
+      { country: "United States", region: "Americas", cities: ["New York City", "Los Angeles", "Chicago", "Houston", "Phoenix", "Philadelphia", "San Antonio", "San Diego", "Dallas", "San Francisco", "Seattle", "Miami", "Las Vegas", "Honolulu", "Anchorage", "Fargo", "Sioux Falls", "Boise"] },
+      { country: "Uruguay", region: "Americas", cities: ["Montevideo", "Salto", "Ciudad de la Costa", "Paysandu", "Punta del Este", "Colonia del Sacramento"] },
+      { country: "Venezuela", region: "Americas", cities: ["Caracas", "Maracaibo", "Valencia", "Barquisimeto", "Maracay", "Ciudad Guayana", "Merida"] },
+
+      // OCEANIA (14)
+      { country: "Australia", region: "Oceania", cities: ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide", "Gold Coast", "Canberra", "Hobart", "Darwin", "Alice Springs"] },
+      { country: "Fiji", region: "Oceania", cities: ["Suva", "Nadi", "Lautoka", "Labasa", "Savusavu"] },
+      { country: "Kiribati", region: "Oceania", cities: ["South Tarawa", "Betio", "Bikenibeu", "London Kiritimati"] },
+      { country: "Marshall Islands", region: "Oceania", cities: ["Majuro", "Ebeye", "Jaluit", "Wotje"] },
+      { country: "Micronesia", region: "Oceania", cities: ["Palikir", "Weno", "Kolonia", "Tofol"] },
+      { country: "Nauru", region: "Oceania", cities: ["Yaren", "Denigomodu", "Aiwo", "Meneng"] },
+      { country: "New Zealand", region: "Oceania", cities: ["Auckland", "Wellington", "Christchurch", "Hamilton", "Dunedin", "Queenstown", "Rotorua"] },
+      { country: "Palau", region: "Oceania", cities: ["Ngerulmud", "Koror", "Airai", "Melekeok"] },
+      { country: "Papua New Guinea", region: "Oceania", cities: ["Port Moresby", "Lae", "Mount Hagen", "Madang", "Kokopo", "Goroka"] },
+      { country: "Samoa", region: "Oceania", cities: ["Apia", "Vaitele", "Afega", "Salelologa"] },
+      { country: "Solomon Islands", region: "Oceania", cities: ["Honiara", "Auki", "Gizo", "Munda", "Tulagi"] },
+      { country: "Tonga", region: "Oceania", cities: ["Nuku'alofa", "Neiafu", "Pangai", "Haveluloto"] },
+      { country: "Tuvalu", region: "Oceania", cities: ["Funafuti", "Vaiaku", "Asau", "Lolua"] },
+      { country: "Vanuatu", region: "Oceania", cities: ["Port Vila", "Luganville", "Norsup", "Isangel"] }
     ];
 
     const FALLBACK_PHOTOS = [
@@ -534,11 +613,15 @@
         return matchesRegion && matchesQuery;
       });
 
+      const totalCities = filtered.reduce((acc, item) => acc + item.cities.length, 0);
+      document.getElementById('atlas-count-label').textContent =
+        `Showing ${filtered.length} countries & ${totalCities} cities${activeRegion !== 'All' ? ' in ' + activeRegion : ''}`;
+
       grid.innerHTML = filtered.map(item => `
         <div class="card-surface rounded-2xl p-5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <button type="button" onclick="selectDestination('${item.country}')" class="text-base font-bold text-white hover:underline text-left">
+              <button type="button" onclick="selectDestination('${item.country.replace(/'/g, "\'")}')" class="text-base font-bold text-white hover:underline text-left">
                 ${item.country}
               </button>
               <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 px-2 py-0.5 rounded-full bg-zinc-900 border border-white/5">
@@ -546,15 +629,18 @@
               </span>
             </div>
             <div class="flex flex-wrap gap-1.5 mt-3">
-              ${item.cities.map(city => `
-                <button
-                  type="button"
-                  onclick="selectDestination('${city}, ${item.country}')"
-                  class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 text-zinc-300 hover:bg-white hover:text-black transition"
-                >
-                  ${city}
-                </button>
-              `).join('')}
+              ${item.cities.map(city => {
+                const full = `${city}, ${item.country}`.replace(/'/g, "\'");
+                return `
+                  <button
+                    type="button"
+                    onclick="selectDestination('${full}')"
+                    class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 text-zinc-300 hover:bg-white hover:text-black transition"
+                  >
+                    ${city}
+                  </button>
+                `;
+              }).join('')}
             </div>
           </div>
         </div>
@@ -581,23 +667,74 @@
       return base.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
     }
 
-    function buildSightseeingPool(cityShort) {
+    // Specific scene descriptions + distinct Unsplash queries so the photo matches what the itinerary describes
+    function buildSightseeingPool(cityShort, countryName) {
       return [
-        { name: `${cityShort} Historic Old Town & Landmark Square`, slot: "Morning", note: "Walk the signature heritage streets and iconic main landmark." },
-        { name: `${cityShort} Skyline Observatory & Central District`, slot: "Late Morning", note: "Panoramic city views and central avenues." },
-        { name: `${cityShort} Traditional Market & Local Food Street`, slot: "Afternoon", note: "Local specialties, markets, and afternoon cafe stop." },
-        { name: `${cityShort} Scenic Gardens, Waterfront or Viewpoint`, slot: "Late Afternoon", note: "Open-air scenery, promenades, or nature overlook." },
-        { name: `${cityShort} Cultural Museum, Temple or Gallery`, slot: "Morning", note: "Indoor cultural and architectural highlight." },
-        { name: `${cityShort} Sunset Promenade & Evening District`, slot: "Evening", note: "Golden-hour viewpoints and evening dining area." },
-        { name: `${cityShort} Day-Trip Lookouts & Artisan Quarter`, slot: "Full Day", note: "Nearby scenic spots, crafts, and relaxed exploration." },
-        { name: `${cityShort} Riverfront / Harbor & Night Lights`, slot: "Evening", note: "Evening stroll along the water or lit-up city streets." }
+        {
+          name: `${cityShort} Historic Streets & Old Quarter`,
+          slot: "Morning",
+          note: `Walking along cobblestone or heritage streets, traditional facades, and neighborhood squares in ${cityShort}.`,
+          primaryQuery: `${cityShort} old street architecture`,
+          fallbackQuery: `historic cobblestone street ${countryName}`
+        },
+        {
+          name: `${cityShort} Local Market & Street Food Stalls`,
+          slot: "Afternoon",
+          note: `Exploring bustling stalls, fresh local produce, spices, and regional street snacks in ${cityShort}.`,
+          primaryQuery: `${cityShort} street market food`,
+          fallbackQuery: `local food market stalls spices`
+        },
+        {
+          name: `${cityShort} Botanical Gardens, Park or Nature Trail`,
+          slot: "Late Afternoon",
+          note: `Greenery, walking paths, trees, and open-air park scenery around ${cityShort}.`,
+          primaryQuery: `${cityShort} park garden trees`,
+          fallbackQuery: `botanical garden nature path`
+        },
+        {
+          name: `${cityShort} Museum, Gallery or Cultural Landmark`,
+          slot: "Morning",
+          note: `Exhibits, art collections, or historic halls showcasing local culture in ${cityShort}.`,
+          primaryQuery: `${cityShort} museum interior art`,
+          fallbackQuery: `museum exhibition gallery hall`
+        },
+        {
+          name: `${cityShort} Waterfront, Riverbank or Coastline`,
+          slot: "Late Afternoon",
+          note: `Views by the water, boats/ferries, docks, or shoreline walkways in ${cityShort}.`,
+          primaryQuery: `${cityShort} waterfront river coast`,
+          fallbackQuery: `harbor boats waterfront promenade`
+        },
+        {
+          name: `${cityShort} Sunset Viewpoint & Evening Dining`,
+          slot: "Evening",
+          note: `Golden-hour light over ${cityShort} followed by an evening meal at a local eatery.`,
+          primaryQuery: `${cityShort} sunset evening`,
+          fallbackQuery: `sunset city view twilight`
+        },
+        {
+          name: `${cityShort} Artisan Workshops & Local Crafts`,
+          slot: "Morning",
+          note: `Handmade goods, textiles, ceramics, or neighborhood workshops in ${cityShort}.`,
+          primaryQuery: `${cityShort} artisan market crafts`,
+          fallbackQuery: `handmade crafts pottery market`
+        },
+        {
+          name: `${cityShort} Scenic Overlook & Surrounding Hills/Valley`,
+          slot: "Afternoon",
+          note: `Wide landscape views of the terrain, hills, or valleys outside central ${cityShort}.`,
+          primaryQuery: `${cityShort} landscape valley hills`,
+          fallbackQuery: `scenic valley hills landscape`
+        }
       ];
     }
 
     function buildDayPlans(days, origin, dest, hotel, startDateStr) {
-      const cityShort = dest.split(',')[0].trim();
+      const parts = dest.split(',').map(s => s.trim());
+      const cityShort = parts[0];
+      const countryName = parts[1] || parts[0];
       const nights = Math.max(1, days - 1);
-      const pool = buildSightseeingPool(cityShort);
+      const pool = buildSightseeingPool(cityShort, countryName);
       const plans = [];
 
       let poolIdx = 0;
@@ -615,7 +752,7 @@
             title: `Day ${dayNum} • Depart ${origin} → Arrive ${cityShort} & Hotel Check-In`,
             timeline: [
               `Depart ${origin} and arrive in ${cityShort}; transfer to your ${hotel} stay.`,
-              `Hotel check-in & freshen up (Night 1 of ${nights}).`,
+              `Hotel check-in & settle in (Night 1 of ${nights}).`,
               `Afternoon/evening sightseeing: ${spot1.name} followed by ${spot2.name}.`
             ],
             sightseeing: [spot1, spot2]
@@ -645,8 +782,8 @@
             title: `Day ${dayNum} • ${cityShort} Sightseeing (${spotA.name.split(' & ')[0]} & ${spotB.name.split(' & ')[0]})`,
             timeline: [
               `Breakfast at your ${hotel} hotel.`,
-              `Morning & afternoon sightseeing: ${spotA.name}.`,
-              `Late afternoon & evening sightseeing: ${spotB.name}, then back to hotel.`
+              `Morning/afternoon sightseeing: ${spotA.name}.`,
+              `Afternoon/evening sightseeing: ${spotB.name}, then back to hotel.`
             ],
             sightseeing: [spotA, spotB]
           });
@@ -656,46 +793,108 @@
       return plans;
     }
 
-    function renderDayCards(photos) {
+    async function fetchUniquePhotoForQuery(query, fallbackQuery, fallbackIndex) {
+      const cacheKey = `${query}__${fallbackQuery}`;
+      if (stopPhotoCache.has(cacheKey)) {
+        return stopPhotoCache.get(cacheKey);
+      }
+
+      const trySearch = async (q) => {
+        const res = await fetch(
+          `https://api.unsplash.com/search/photos?query=${encodeURIComponent(q)}&per_page=10&orientation=landscape&client_id=${UNSPLASH_ACCESS_KEY}`
+        );
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data.results || !data.results.length) return null;
+
+        for (const p of data.results) {
+          if (!usedPhotoIdsGlobal.has(p.id)) {
+            usedPhotoIdsGlobal.add(p.id);
+            return { url: p.urls.regular, credit: p.user.name, matchedQuery: q };
+          }
+        }
+        return null;
+      };
+
+      let picked = await trySearch(query);
+      if (!picked && fallbackQuery) {
+        picked = await trySearch(fallbackQuery);
+      }
+      if (!picked) {
+        picked = {
+          url: FALLBACK_PHOTOS[fallbackIndex % FALLBACK_PHOTOS.length],
+          credit: `Scene ${fallbackIndex + 1}`,
+          matchedQuery: 'Curated Scene'
+        };
+      }
+
+      stopPhotoCache.set(cacheKey, picked);
+      return picked;
+    }
+
+    async function renderDayItinerary(dest) {
       const container = document.getElementById('itinerary-list');
+      const status = document.getElementById('itin-status');
       const days = parseInt(document.getElementById('cfg-days').value, 10);
       const origin = document.getElementById('cfg-origin').value.trim() || 'Nagpur';
       const hotel = document.getElementById('cfg-hotel').value;
       const startDateStr = document.getElementById('cfg-date').value;
 
       document.getElementById('itin-days-heading').textContent = `${days}-Day`;
-      document.getElementById('itin-dest-heading').textContent = currentDestination;
+      document.getElementById('itin-dest-heading').textContent = dest;
 
-      const dayPlans = buildDayPlans(days, origin, currentDestination, hotel, startDateStr);
-      let photoCursor = 0;
+      const dayPlans = buildDayPlans(days, origin, dest, hotel, startDateStr);
 
-      container.innerHTML = dayPlans.map((plan) => {
-        const stopCardsHTML = plan.sightseeing.map((spot) => {
-          const p = photos[photoCursor % photos.length];
-          photoCursor += 1;
-          const imgUrl = typeof p === 'string' ? p : p.url;
-          const credit = typeof p === 'string' ? 'Destination Sight' : p.credit;
+      // Show skeleton while fetching per-stop scene photos
+      container.innerHTML = dayPlans.map(plan => `
+        <div class="card-surface rounded-3xl p-6 sm:p-8 space-y-4">
+          <div class="h-6 w-64 bg-zinc-900 rounded animate-pulse"></div>
+          <div class="grid grid-cols-1 ${plan.sightseeing.length === 1 ? 'max-w-md' : 'sm:grid-cols-2'} gap-4 pt-2">
+            ${plan.sightseeing.map(() => `<div class="h-56 bg-zinc-900 rounded-2xl animate-pulse"></div>`).join('')}
+          </div>
+        </div>
+      `).join('');
 
-          return `
-            <div class="group rounded-2xl overflow-hidden bg-zinc-900/90 border border-white/10 flex flex-col">
-              <div class="relative h-44 w-full overflow-hidden bg-zinc-950">
-                <img src="${imgUrl}" alt="${spot.name}" class="img-zoom w-full h-full object-cover" loading="lazy" />
-                <span class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-white/10">
-                  ${spot.slot}
-                </span>
-                <span class="absolute bottom-2.5 right-2.5 bg-black/70 text-zinc-300 text-[10px] px-2 py-0.5 rounded-full">
-                  ${credit}
-                </span>
-              </div>
-              <div class="p-4 flex-1 flex flex-col justify-between">
-                <div>
-                  <h5 class="text-sm font-bold text-white leading-snug">${spot.name}</h5>
-                  <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${spot.note}</p>
-                </div>
-              </div>
+      status.textContent = `Matching scene photos for each stop in ${dest}...`;
+
+      let globalStopIndex = 0;
+      const resolvedDays = [];
+
+      for (const plan of dayPlans) {
+        const resolvedSpots = [];
+        for (const spot of plan.sightseeing) {
+          const photo = await fetchUniquePhotoForQuery(spot.primaryQuery, spot.fallbackQuery, globalStopIndex);
+          globalStopIndex += 1;
+          resolvedSpots.push({ ...spot, photo });
+        }
+        resolvedDays.push({ ...plan, sightseeing: resolvedSpots });
+      }
+
+      if (resolvedDays[0] && resolvedDays[0].sightseeing[0]) {
+        document.getElementById('hero-banner-img').src = resolvedDays[0].sightseeing[0].photo.url;
+      }
+
+      container.innerHTML = resolvedDays.map((plan) => {
+        const stopCardsHTML = plan.sightseeing.map((item) => `
+          <div class="group rounded-2xl overflow-hidden bg-zinc-900/90 border border-white/10 flex flex-col">
+            <div class="relative h-48 w-full overflow-hidden bg-zinc-950">
+              <img src="${item.photo.url}" alt="${item.name}" class="img-zoom w-full h-full object-cover" loading="lazy" />
+              <span class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-white/10">
+                ${item.slot}
+              </span>
+              <span class="absolute bottom-2.5 right-2.5 bg-black/70 text-zinc-300 text-[10px] px-2 py-0.5 rounded-full">
+                ${item.photo.credit}
+              </span>
             </div>
-          `;
-        }).join('');
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <h5 class="text-sm font-bold text-white leading-snug">${item.name}</h5>
+                <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${item.note}</p>
+              </div>
+              <p class="text-[10px] text-zinc-500 mt-3 truncate">Scene match: ${item.photo.matchedQuery}</p>
+            </div>
+          </div>
+        `).join('');
 
         const gridCols = plan.sightseeing.length === 1 ? 'grid-cols-1 max-w-md' : 'grid-cols-1 sm:grid-cols-2';
 
@@ -724,7 +923,7 @@
 
             <div>
               <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-3">
-                Day ${plan.day} Sightseeing & Photos
+                Day ${plan.day} Sightseeing & Matching Photos
               </p>
               <div class="grid ${gridCols} gap-4">
                 ${stopCardsHTML}
@@ -734,52 +933,8 @@
         `;
       }).join('');
 
-      document.getElementById('itin-status').textContent =
-        `${days}-Day schedule: ${origin} → ${currentDestination.split(',')[0]} → ${origin} with embedded sightseeing photos`;
-    }
-
-    async function loadDayItinerary(dest, forceFetch = false) {
-      const cityShort = dest.split(',')[0].trim();
-      const status = document.getElementById('itin-status');
-
-      if (!forceFetch && cachedPhotosForDest.dest === dest && cachedPhotosForDest.photos.length > 0) {
-        renderDayCards(cachedPhotosForDest.photos);
-        return;
-      }
-
-      status.textContent = `Loading sightseeing photos for ${dest}...`;
-
-      try {
-        const res = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(cityShort + ' travel landmark sightseeing')}&per_page=18&orientation=landscape&client_id=${UNSPLASH_ACCESS_KEY}`);
-        const data = await res.json();
-
-        const seenIds = new Set();
-        const distinct = [];
-        if (data.results) {
-          for (const p of data.results) {
-            if (!seenIds.has(p.id)) {
-              seenIds.add(p.id);
-              distinct.push({ url: p.urls.regular, credit: p.user.name });
-            }
-          }
-        }
-
-        if (distinct.length > 0) {
-          document.getElementById('hero-banner-img').src = distinct[0].url;
-        }
-
-        const combined = distinct.length >= 6
-          ? distinct
-          : [...distinct, ...FALLBACK_PHOTOS.map((u, i) => ({ url: u, credit: `Sight ${i + 1}` }))];
-
-        cachedPhotosForDest = { dest, photos: combined };
-        renderDayCards(combined);
-      } catch (err) {
-        const fallbackObjs = FALLBACK_PHOTOS.map((u, i) => ({ url: u, credit: `Sight ${i + 1}` }));
-        cachedPhotosForDest = { dest, photos: fallbackObjs };
-        renderDayCards(fallbackObjs);
-        status.textContent = 'Showing fallback sightseeing photos (network unavailable).';
-      }
+      status.textContent =
+        `${days}-Day schedule: ${origin} → ${dest.split(',')[0]} → ${origin} • Unique scene-matched photos per stop`;
     }
 
     function updatePricing() {
@@ -848,24 +1003,26 @@
     ['cfg-origin', 'cfg-date', 'cfg-adults', 'cfg-children', 'cfg-cabin', 'cfg-hotel', 'inc-transfers', 'inc-meals', 'inc-tours', 'inc-visa'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => {
         updatePricing();
-        if (cachedPhotosForDest.photos.length) renderDayCards(cachedPhotosForDest.photos);
+        renderDayItinerary(currentDestination);
       });
       document.getElementById(id).addEventListener('change', () => {
         updatePricing();
-        if (cachedPhotosForDest.photos.length) renderDayCards(cachedPhotosForDest.photos);
+        renderDayItinerary(currentDestination);
       });
     });
 
     document.getElementById('cfg-days').addEventListener('input', () => {
       updatePricing();
-      if (cachedPhotosForDest.photos.length) renderDayCards(cachedPhotosForDest.photos);
+      renderDayItinerary(currentDestination);
     });
 
     function selectDestination(dest, scrollToTop = true) {
       currentDestination = dest;
       document.getElementById('destination-search').value = dest;
+      usedPhotoIdsGlobal.clear();
+      stopPhotoCache.clear();
       updatePricing();
-      loadDayItinerary(dest, true);
+      renderDayItinerary(dest);
       if (scrollToTop) {
         document.getElementById('studio').scrollIntoView({ behavior: 'smooth' });
       }
@@ -887,7 +1044,7 @@
       populateDatalist();
       renderAtlas();
       updatePricing();
-      loadDayItinerary('Tokyo, Japan', true);
+      renderDayItinerary('Tokyo, Japan');
     });
   </script>
 </body>
