@@ -192,8 +192,7 @@ function rateLimit(req) {
   const current = rateBuckets.get(ip);
 
   if (!current || now - current.startedAt > windowMs) {
-    rateBuckets.set(ip, { startedAt: now, count: 1 });
-    return { ok: true, remaining: 19 };
+    rateBuckets.set(ip, { startedAt: now, count: 1 });    return { ok: true, remaining: 19 };
   }
 
   current.count += 1;
@@ -328,7 +327,7 @@ async function researchWeb(prompt) {
         parts: [{ text: prompt }]
       }
     ],
-    
+
     generationConfig: {
       temperature: 0.2,
       maxOutputTokens: 2200
@@ -387,8 +386,7 @@ async function structured(messages, name, schema, maxTokens = 4000) {
   const contents = messages
     .filter(message => message.role !== 'system')
     .map(message => ({
-      role: message.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: String(message.content || '') }]
+      role: message.role === 'assistant' ? 'model' : 'user',      parts: [{ text: String(message.content || '') }]
     }));
 
   const data = await geminiRequest({
@@ -486,7 +484,7 @@ function cleanSourceLinks(plan, research) {
   return plan;
 }
 
-function validatePlan(plan, requestedDays) {
+function validatePlan(plan, requestedDays, sightseeingCount = 4, sightseeingStrict = true) {
   if (
     !plan ||
     !Array.isArray(plan.days) ||
@@ -502,6 +500,8 @@ function validatePlan(plan, requestedDays) {
 
     if (!Array.isArray(day.stops)) return false;
     if (Number(day.dayNumber) !== index + 1) return false;
+    if (sightseeingStrict && day.stops.length !== sightseeingCount) return false;
+    if (!sightseeingStrict && day.stops.length > sightseeingCount) return false;
 
     for (const stop of day.stops) {
       const key = text(stop.stopTitle, 180)
@@ -557,6 +557,7 @@ function buildItineraryMessages(research, input) {
     `Duration: exactly ${input.days} days and ${input.days - 1} nights.`,
     `People: ${input.people || 1}. Stay: ${input.hotel || 'Not selected'}. Cabin: ${input.cabin || 'Not selected'}. Date: ${input.date || 'Flexible'}.`,
     `Style: ${input.style || 'Balanced'}. Pace: ${input.pace || 'Balanced'}. Interests: ${interests || 'General sightseeing'}. Budget INR: ${input.budget || 'Not supplied'}.`,
+    `Daily sightseeing target: ${input.sightseeingCount} real sightseeing places per day. Strict exact count: ${input.sightseeingStrict ? 'YES' : 'NO'}.`,
     `Inclusions: ${input.addons || 'None selected'}.`
   ].join('\n');
 
@@ -567,7 +568,11 @@ function buildItineraryMessages(research, input) {
     'Use only places named in the research. Never invent attractions, restaurants, hotels, events, addresses, hours, ticket prices or travel times.',
     'Prioritize the requested destination. Clearly label any nearby town as a day trip.',
     'Group stops by nearby areas. Avoid unnecessary travel across the town.',
-    'Use about 2 stops per day when enough real places are available. Use fewer when the destination is small.',
+    input.sightseeingStrict
+      ? `Each day must contain exactly ${input.sightseeingCount} real sightseeing places. If the research does not support that many real places for a day, do not invent or repeat anything; return fewer real places and let validation reject the plan with a clear error.`
+      : `Each day may contain no more than ${input.sightseeingCount} real sightseeing places. Use fewer when that makes the route more realistic or the destination has fewer verified places.`,
+    'Count only actual sightseeing attractions and visitor places. Do not count restaurants, meals, hotels, transfers, breaks, shopping time or generic free time as sightseeing places.',
+    'Group nearby places together, check opening times when research confirms them, allow realistic travel time and breaks, and never repeat a place.',
     'Make the first and last day lighter. Include realistic rest time.',
     'Do not state exact opening hours, prices or journey times unless the research confirms them.',
     'Keep each stop description short and useful. Include its area, time of day, rough visit duration, photo search phrase and Google Maps search phrase.',
@@ -588,9 +593,7 @@ function buildItineraryMessages(research, input) {
       content: prompt.join('\n\n')
     }
   ];
-}
-
-/* One research request + one itinerary request. */
+}/* One research request + one itinerary request. */
 async function generateTrip(input) {
   const research = await researchWeb(
     buildResearchPrompt(
@@ -608,9 +611,9 @@ async function generateTrip(input) {
     Math.min(8000, 1600 + input.days * 850)
   );
 
-  if (!validatePlan(plan, input.days)) {
+  if (!validatePlan(plan, input.days, input.sightseeingCount, input.sightseeingStrict)) {
     const error = new Error(
-      'The plan was incomplete or repeated a place. Try fewer days or add the state and country to the destination.'
+      'The plan did not meet your daily sightseeing count, was incomplete, or repeated a place. Try flexible count, fewer days, or a more exact destination.'
     );
 
     error.status = 422;
@@ -732,6 +735,11 @@ async function regenerateDay(input) {
     `Rebuild only day ${dayIndex + 1} of ${currentPlan.days.length} for ${text(input.destination, 140)}.`,
     `Pace: ${text(input.pace, 40) || 'Balanced'}.`,
     `Interests: ${Array.isArray(input.interests) ? input.interests.join(', ') : 'Same as original trip'}.`,
+    `Daily sightseeing target: ${Math.min(7, Math.max(2, Number(input.sightseeingCount) || 4))} places. Strict exact count: ${input.sightseeingStrict !== false ? 'YES' : 'NO'}.`,
+    input.sightseeingStrict !== false
+      ? `Return exactly ${Math.min(7, Math.max(2, Number(input.sightseeingCount) || 4))} real sightseeing places for this day. If there are not enough verified places, do not invent or repeat any; return fewer and let validation reject the rebuild.`
+      : `Return no more than ${Math.min(7, Math.max(2, Number(input.sightseeingCount) || 4))} real sightseeing places for this day.`,
+    'Count only sightseeing attractions, not food, restaurants, hotels, transfers, breaks or free time.',
     'Use only real places in the research dossier. Do not invent attractions.',
     'Keep the day in one sensible area. Do not repeat places already used on other days.',
     'Already used places: ' +
@@ -761,7 +769,14 @@ async function regenerateDay(input) {
     2200
   );
 
-  const allowedUrls = new Set(
+  const targetCount = Math.min(7, Math.max(2, Number(input.sightseeingCount) || 4));
+  const strictCount = input.sightseeingStrict !== false;
+
+  if (!Array.isArray(day.stops) || (strictCount && day.stops.length !== targetCount) || (!strictCount && day.stops.length > targetCount)) {
+    const error = new Error('The rebuilt day did not match your daily sightseeing count. Try rebuilding again or switch to flexible count.');
+    error.status = 422;
+    throw error;
+  }  const allowedUrls = new Set(
     extractSourceUrls(dossier).map(value => {
       try {
         return new URL(value).href;
@@ -875,6 +890,8 @@ module.exports = async function handler(req, res) {
         date: text(body.date, 30),
         style: text(body.style, 60),
         pace: text(body.pace, 40),
+        sightseeingCount: Math.min(7, Math.max(2, Number(body.sightseeingCount) || 4)),
+        sightseeingStrict: body.sightseeingStrict !== false,
         budget: Math.max(0, Number(body.budget) || 0),
         interests: Array.isArray(body.interests)
           ? body.interests
@@ -924,6 +941,8 @@ module.exports = async function handler(req, res) {
               .slice(0, 6)
               .map(x => text(x, 50))
           : [],
+        sightseeingCount: Math.min(7, Math.max(2, Number(body.sightseeingCount) || 4)),
+        sightseeingStrict: body.sightseeingStrict !== false,
         researchDossier: body.researchDossier,
         plan: body.plan
       });
