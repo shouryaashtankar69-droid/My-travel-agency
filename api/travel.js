@@ -328,7 +328,7 @@ async function researchWeb(prompt) {
         parts: [{ text: prompt }]
       }
     ],
-    tools: [{ googleSearch: {} }],
+    
     generationConfig: {
       temperature: 0.2,
       maxOutputTokens: 2200
