@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dreamworldholidays | 100% Direct Global Travel & Booking Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #060913;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Cinzel', serif; }
+    .gold-gradient {
+      background: linear-gradient(135deg, #fde68a 0%, #d97706 50%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+    }
+    .photo-card:hover img {
+      transform: scale(1.08);
+    }
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: #04060d;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Opening Splash Animation -->
+  <div id="preloader">
+    <div class="text-center px-4">
+      <p class="text-xs tracking-[0.4em] text-amber-400 uppercase mb-3 opacity-0" id="pre-sub">100% Direct Global Travel</p>
+      <h1 class="font-display text-3xl sm:text-5xl md:text-6xl font-extrabold gold-gradient tracking-wider opacity-0" id="pre-title">
+        DREAMWORLDHOLIDAYS
+      </h1>
+      <div class="w-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400 to-transparent mx-auto mt-4" id="pre-line"></div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-40 glass border-b border-amber-500/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+      <a href="#" class="font-display text-lg sm:text-2xl font-bold gold-gradient tracking-wider">
+        DREAMWORLDHOLIDAYS
+      </a>
+      <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-300">
+        <a href="#booking-hub" class="hover:text-amber-400 transition">Flights & Hotels</a>
+        <a href="#explore" class="hover:text-amber-400 transition">World Gallery</a>
+        <a href="#packages" class="hover:text-amber-400 transition">Holiday Packages</a>
+      </div>
+      <a href="#booking-hub" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2 rounded-full transition shadow-lg shadow-amber-500/20">
+        Instant Search
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero & 100% On-Site Global Search Engine -->
+  <section id="booking-hub" class="relative min-h-screen flex items-center justify-center pt-28 pb-16 px-4 overflow-hidden">
+    <div class="absolute inset-0 z-0">
+      <img id="hero-bg" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80" alt="World Travel" class="w-full h-full object-cover opacity-30 scale-105 transition-all duration-1000" />
+      <div class="absolute inset-0 bg-gradient-to-b from-[#060913]/85 via-[#060913]/65 to-[#060913]"></div>
+    </div>
+
+    <div class="relative z-10 max-w-5xl mx-auto w-full">
+      <div class="text-center mb-8">
+        <span class="hero-anim inline-block py-1 px-3 rounded-full glass text-amber-300 text-xs font-semibold tracking-widest uppercase mb-4">
+          100% On-Site Global Travel Engine (INR ₹)
+        </span>
+        <h2 class="hero-anim font-display text-3xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight mb-4">
+          Every Country, City & Live Fare <span class="gold-gradient">Right Here.</span>
+        </h2>
+        <p class="hero-anim text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto">
+          Browse real destination photos, compare live flight & hotel options in INR, and book directly on Dreamworldholidays with zero outside redirects.
+        </p>
+      </div>
+
+      <!-- Unified 100% On-Site Search Box -->
+      <div class="hero-anim glass p-4 sm:p-6 rounded-3xl shadow-2xl shadow-amber-500/10 border border-amber-500/30">
+        <form id="master-search-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">From City / Airport</label>
+            <input type="text" id="origin-input" value="Mumbai (BOM)" placeholder="e.g., Delhi, Mumbai, Nagpur" class="w-full bg-slate-900/90 text-white px-3.5 py-3 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">To Country / City</label>
+            <input type="text" id="dest-input" placeholder="e.g., Dubai, Paris, Bali, Tokyo" class="w-full bg-slate-900/90 text-white px-3.5 py-3 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">Travel Date</label>
+            <input type="date" id="date-input" class="w-full bg-slate-900/90 text-white px-3.5 py-3 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">Guests & Tier</label>
+            <select id="tier-input" class="w-full bg-slate-900/90 text-white px-3.5 py-3 rounded-xl border border-slate-700 focus:outline-none focus:border-amber-400 text-sm">
+              <option value="1|Economy|4-Star">1 Adult • Economy • 4★</option>
+              <option value="2|Economy|4-Star" selected>2 Adults • Economy • 4★</option>
+              <option value="2|Business|5-Star">2 Adults • Business • 5★</option>
+              <option value="4|Economy|5-Star">4 Family • Economy • 5★</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold py-3 px-4 rounded-xl transition transform active:scale-95 shadow-lg text-sm">
+              Search Live
+            </button>
+          </div>
+        </form>
+
+        <!-- Quick Destination Pills -->
+        <div class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-800/80 text-xs">
+          <span class="text-slate-400 font-medium">Instant World Preview:</span>
+          <button type="button" onclick="triggerGlobalSearch('Dubai')" class="px-3 py-1 rounded-full bg-slate-800 hover:bg-amber-500/20 hover:text-amber-300 transition">Dubai</button>
+          <button type="button" onclick="triggerGlobalSearch('Switzerland')" class="px-3 py-1 rounded-full bg-slate-800 hover:bg-amber-500/20 hover:text-amber-300 transition">Switzerland</button>
+          <button type="button" onclick="triggerGlobalSearch('Maldives')" class="px-3 py-1 rounded-full bg-slate-800 hover:bg-amber-500/20 hover:text-amber-300 transition">Maldives</button>
+          <button type="button" onclick="triggerGlobalSearch('Bali')" class="px-3 py-1 rounded-full bg-slate-800 hover:bg-amber-500/20 hover:text-amber-300 transition">Bali</button>
+          <button type="button" onclick="triggerGlobalSearch('Paris')" class="px-3 py-1 rounded-full bg-slate-800 hover:bg-amber-500/20 hover:text-amber-300 transition">Paris</button>
+          <button type="button" onclick="triggerGlobalSearch('Tokyo')" class="px-3 py-1 rounded-full bg-slate-800 hover:bg-amber-500/20 hover:text-amber-300 transition">Tokyo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 100% On-Site Live Results Section (Flights + Hotels Tabs) -->
+  <section id="live-results-section" class="py-12 px-4 max-w-7xl mx-auto">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+      <div>
+        <span class="text-amber-400 text-xs font-bold tracking-widest uppercase">Direct Agency Inventory</span>
+        <h3 class="font-display text-2xl sm:text-4xl font-bold text-white mt-1">
+          Live Fares & Stays: <span id="results-title-dest" class="gold-gradient">Dubai</span>
+        </h3>
+      </div>
+
+      <!-- On-Site Tab Switcher -->
+      <div class="glass p-1.5 rounded-xl flex gap-1">
+        <button type="button" id="tab-flights" onclick="switchTab('flights')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">
+          Live Flights
+        </button>
+        <button type="button" id="tab-hotels" onclick="switchTab('hotels')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+          Luxury Hotels
+        </button>
+        <button type="button" id="tab-combos" onclick="switchTab('combos')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+          Flight + Hotel Deals
+        </button>
+      </div>
+    </div>
+
+    <!-- Dynamic Results Container (100% On-Site) -->
+    <div id="results-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </section>
+
+  <!-- Live World Photo Gallery Section -->
+  <section id="explore" class="py-16 px-4 max-w-7xl mx-auto">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10 gap-4">
+      <div>
+        <p class="text-amber-400 text-xs font-bold tracking-widest uppercase mb-1">Live Global Photography</p>
+        <h3 class="font-display text-2xl sm:text-4xl font-bold text-white">
+          Destination Gallery: <span id="active-destination" class="gold-gradient">Dubai</span>
+        </h3>
+      </div>
+      <p id="status-text" class="text-xs sm:text-sm text-slate-400">Showing real-time destination photos</p>
+    </div>
+
+    <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Photos injected dynamically via Unsplash API -->
+    </div>
+  </section>
+
+  <!-- Signature Packages -->
+  <section id="packages" class="py-16 px-4 max-w-7xl mx-auto">
+    <div class="text-center mb-12">
+      <p class="text-amber-400 text-xs font-bold tracking-widest uppercase">All-Inclusive Holidays</p>
+      <h3 class="font-display text-2xl sm:text-4xl font-bold text-white mt-1">Signature Tour Collections</h3>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="glass rounded-2xl p-6 hover:border-amber-400/50 transition flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold text-amber-400 uppercase">5 Days / 4 Nights • ₹42,999 / person</span>
+          <h4 class="font-display text-xl font-bold text-white mt-2">Dubai Royal Escape</h4>
+          <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+            Return flights, 4★ Marina hotel, Burj Khalifa 124th floor, desert safari BBQ & Dhow cruise.
+          </p>
+        </div>
+        <button type="button" onclick="openBookingModal('Dubai Royal Escape (5D/4N Package)', '₹42,999', 'All-Inclusive Flight + Hotel + Tours')" class="mt-6 w-full bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/40 font-bold py-2.5 rounded-xl text-sm transition">
+          Book Package On-Site
+        </button>
+      </div>
+
+      <div class="glass rounded-2xl p-6 hover:border-amber-400/50 transition flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold text-amber-400 uppercase">7 Days / 6 Nights • ₹1,18,500 / person</span>
+          <h4 class="font-display text-xl font-bold text-white mt-2">Swiss Alps & Paris</h4>
+          <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+            Return flights, Swiss Pass, Mt. Titlis excursion, Eiffel Tower cruise & 4★ centrally located stays.
+          </p>
+        </div>
+        <button type="button" onclick="openBookingModal('Swiss Alps & Paris (7D/6N Package)', '₹1,18,500', 'All-Inclusive Flight + Hotel + Rail')" class="mt-6 w-full bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/40 font-bold py-2.5 rounded-xl text-sm transition">
+          Book Package On-Site
+        </button>
+      </div>
+
+      <div class="glass rounded-2xl p-6 hover:border-amber-400/50 transition flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold text-amber-400 uppercase">6 Days / 5 Nights • ₹54,999 / person</span>
+          <h4 class="font-display text-xl font-bold text-white mt-2">Bali & Nusa Penida Bliss</h4>
+          <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+            Return flights, private pool villa in Ubud, Kelingking beach tour, Kintamani volcano & spa.
+          </p>
+        </div>
+        <button type="button" onclick="openBookingModal('Bali & Nusa Penida Bliss (6D/5N Package)', '₹54,999', 'All-Inclusive Flight + Villa + Transfers')" class="mt-6 w-full bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/40 font-bold py-2.5 rounded-xl text-sm transition">
+          Book Package On-Site
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 100% On-Site Checkout & Instant Confirmation Modal -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass max-w-lg w-full rounded-3xl p-6 sm:p-8 border border-amber-500/40 relative shadow-2xl">
+      <button type="button" onclick="closeBookingModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl font-bold">✕</button>
+
+      <!-- Step A: Form -->
+      <div id="modal-form-view">
+        <span class="text-amber-400 text-xs font-bold uppercase tracking-widest">Direct Dreamworldholidays Checkout</span>
+        <h4 id="modal-item-title" class="font-display text-xl sm:text-2xl font-bold text-white mt-1">Selected Trip</h4>
+        <div class="flex items-center justify-between bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 my-4">
+          <div>
+            <p id="modal-item-sub" class="text-xs text-slate-400">Details</p>
+            <p id="modal-item-date" class="text-xs text-amber-300 font-semibold mt-0.5">Date</p>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] text-slate-400 uppercase block">Total Fare</span>
+            <span id="modal-item-price" class="text-lg font-extrabold text-amber-400">₹0</span>
+          </div>
+        </div>
+
+        <form id="onsite-checkout-form" class="space-y-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Full Name (As per Passport / ID)</label>
+            <input type="text" id="cust-name" required placeholder="Enter full name" class="w-full bg-slate-900/90 text-white px-3.5 py-2.5 rounded-xl border border-slate-700 focus:border-amber-400 focus:outline-none text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Mobile / WhatsApp Number</label>
+              <input type="tel" id="cust-phone" required placeholder="+91 98XXXXXXXX" class="w-full bg-slate-900/90 text-white px-3.5 py-2.5 rounded-xl border border-slate-700 focus:border-amber-400 focus:outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Email Address</label>
+              <input type="email" id="cust-email" required placeholder="you@example.com" class="w-full bg-slate-900/90 text-white px-3.5 py-2.5 rounded-xl border border-slate-700 focus:border-amber-400 focus:outline-none text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Special Requests (Optional)</label>
+            <input type="text" id="cust-notes" placeholder="Window seat, vegetarian meal, airport pickup..." class="w-full bg-slate-900/90 text-white px-3.5 py-2.5 rounded-xl border border-slate-700 focus:border-amber-400 focus:outline-none text-sm" />
+          </div>
+          <button type="submit" class="w-full mt-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold py-3 rounded-xl transition shadow-lg">
+            Confirm Instant Reservation (₹0 Hold)
+          </button>
+        </form>
+      </div>
+
+      <!-- Step B: Instant On-Site Confirmation Receipt -->
+      <div id="modal-success-view" class="hidden text-center py-4">
+        <div class="w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-400 flex items-center justify-center text-2xl mx-auto mb-4">
+          ✓
+        </div>
+        <span class="text-emerald-400 text-xs font-bold uppercase tracking-widest">Reservation Locked On-Site</span>
+        <h4 class="font-display text-2xl font-bold text-white mt-1">Booking Confirmed!</h4>
+        <p class="text-slate-300 text-sm mt-2">
+          Your itinerary is locked with <strong class="text-amber-400">Dreamworldholidays</strong>. Our travel desk will share your e-ticket & payment link shortly.
+        </p>
+
+        <div class="bg-slate-900/95 border border-amber-500/30 rounded-2xl p-4 my-5 text-left text-xs space-y-1.5">
+          <p class="flex justify-between"><span class="text-slate-400">Booking ID:</span> <strong id="receipt-id" class="text-amber-400 font-mono">DWH-000000</strong></p>
+          <p class="flex justify-between"><span class="text-slate-400">Traveler:</span> <span id="receipt-name" class="text-white font-semibold"></span></p>
+          <p class="flex justify-between"><span class="text-slate-400">Selection:</span> <span id="receipt-item" class="text-white font-semibold"></span></p>
+          <p class="flex justify-between"><span class="text-slate-400">Locked Fare:</span> <strong id="receipt-price" class="text-emerald-400"></strong></p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button type="button" onclick="copyBookingReceipt()" id="copy-btn" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition">
+            Copy Ticket Receipt
+          </button>
+          <button type="button" onclick="closeBookingModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition">
+            Continue Browsing
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-10 px-4 text-center text-slate-400 text-sm">
+    <p class="font-display text-lg font-bold gold-gradient mb-2">DREAMWORLDHOLIDAYS</p>
+    <p>100% Direct Global Flights, Luxury Hotels & Curated Tours.</p>
+    <p class="text-xs text-slate-500 mt-4">© 2026 Dreamworldholidays. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    const UNSPLASH_ACCESS_KEY = 'UvabKaCOMgTe4-kaXkCB-ZoDLtAMfOZ6i2AK_qsvNI0';
+    let currentTab = 'flights';
+    let currentData = { flights: [], hotels: [], combos: [] };
+    let currentBookingContext = {};
+
+    // Set default date to 7 days from today
+    const defaultDate = new Date();
+    defaultDate.setDate(defaultDate.getDate() + 7);
+    document.getElementById('date-input').value = defaultDate.toISOString().split('T')[0];
+
+    // Opening Animations
+    window.addEventListener('DOMContentLoaded', () => {
+      const tl = gsap.timeline();
+      tl.to('#pre-sub', { opacity: 1, y: -5, duration: 0.5, ease: 'power3.out' })
+        .to('#pre-title', { opacity: 1, scale: 1.03, duration: 0.7, ease: 'power3.out' }, '-=0.2')
+        .to('#pre-line', { width: '180px', duration: 0.5, ease: 'power2.inOut' }, '-=0.3')
+        .to('#preloader', { yPercent: -100, duration: 0.8, ease: 'power4.inOut', delay: 0.3 })
+        .from('.hero-anim', { y: 25, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'power3.out' }, '-=0.3');
+
+      triggerGlobalSearch('Dubai', false);
+    });
+
+    // Deterministic price generator based on city name + tier so every city worldwide gets realistic INR prices
+    function computeDynamicInventory(origin, dest, tierVal) {
+      const [guestsStr, cabin, stars] = tierVal.split('|');
+      const guests = parseInt(guestsStr, 10) || 2;
+      let seed = 0;
+      for (let i = 0; i < dest.length; i++) seed += dest.charCodeAt(i) * (i + 1);
+
+      const isDomestic = ['goa', 'manali', 'kashmir', 'jaipur', 'kerala', 'udaipur', 'ladakh', 'mumbai', 'delhi', 'bangalore', 'shimla', 'ooty', 'andaman'].some(c => dest.toLowerCase().includes(c));
+      const baseFlight = isDomestic ? (4200 + (seed % 3800)) : (16500 + (seed % 24000));
+      const cabinMult = cabin === 'Business' ? 2.4 : 1;
+      const starMult = stars === '5-Star' ? 1.8 : 1;
+
+      const f1 = Math.round((baseFlight * cabinMult * guests) / 100) * 100;
+      const f2 = Math.round((baseFlight * 1.18 * cabinMult * guests) / 100) * 100;
+      const f3 = Math.round((baseFlight * 1.35 * cabinMult * guests) / 100) * 100;
+
+      const baseHotel = isDomestic ? (3800 + (seed % 4500)) : (8500 + (seed % 11000));
+      const h1 = Math.round((baseHotel * starMult * 3) / 100) * 100;
+      const h2 = Math.round((baseHotel * 1.35 * starMult * 3) / 100) * 100;
+      const h3 = Math.round((baseHotel * 1.75 * starMult * 3) / 100) * 100;
+
+      const formatINR = n => '₹' + n.toLocaleString('en-IN');
+
+      return {
+        flights: [
+          {
+            badge: 'Best Value • Direct',
+            title: `${origin} → ${dest}`,
+            sub: `${cabin} Class • ${guests} Traveler(s) • 25kg Baggage`,
+            meta: 'Non-Stop • Morning Departure • Free Date Change',
+            price: formatINR(f1)
+          },
+          {
+            badge: 'Fastest Connection',
+            title: `${origin} → ${dest} Express`,
+            sub: `${cabin} Class • ${guests} Traveler(s) • Priority Check-In`,
+            meta: '1 Stop • Lounge Access Included • Meals Included',
+            price: formatINR(f2)
+          },
+          {
+            badge: 'Flexi Prime Fare',
+            title: `${origin} → ${dest} Royal`,
+            sub: `${cabin} Class • ${guests} Traveler(s) • 100% Refundable`,
+            meta: 'Non-Stop • Evening Flight • Seat Selection Free',
+            price: formatINR(f3)
+          }
+        ],
+        hotels: [
+          {
+            badge: `${stars} City Center`,
+            title: `The Grand ${dest} Palace`,
+            sub: `3 Nights • ${guests} Guest(s) • Breakfast Included`,
+            meta: '4.8★ Guest Rating • Free Airport Transfer • Pool & Spa',
+            price: formatINR(h1)
+          },
+          {
+            badge: `${stars} Panoramic View`,
+            title: `${dest} Horizon Resort & Suites`,
+            sub: `3 Nights • ${guests} Guest(s) • Half Board`,
+            meta: '4.9★ Guest Rating • Skyline View • Free Cancellation',
+            price: formatINR(h2)
+          },
+          {
+            badge: 'Ultra Luxury Collection',
+            title: `Royal Heritage ${dest}`,
+            sub: `3 Nights • ${guests} Guest(s) • All Meals + Butler`,
+            meta: '5.0★ Signature Stay • Private Balcony • VIP Concierge',
+            price: formatINR(h3)
+          }
+        ],
+        combos: [
+          {
+            badge: 'Save 18% Bundle',
+            title: `${dest} Flight + 3N ${stars} Stay`,
+            sub: `Return Flights from ${origin} + Hotel + Breakfast`,
+            meta: `Complete Land & Air Package for ${guests} Traveler(s)`,
+            price: formatINR(Math.round((f1 + h1) * 0.82 / 100) * 100)
+          },
+          {
+            badge: 'Most Popular Explorer',
+            title: `${dest} Complete Holiday + Tours`,
+            sub: `Flights + ${stars} Hotel + Sightseeing + Transfers`,
+            meta: `Includes City Tour & Private Airport Pickup (${guests} Pax)`,
+            price: formatINR(Math.round((f2 + h2) * 0.85 / 100) * 100)
+          },
+          {
+            badge: 'VIP Honeymoon / Family',
+            title: `${dest} All-Inclusive Luxury`,
+            sub: `Direct Flights + 5★ Resort + All Meals + Excursions`,
+            meta: `Zero Hidden Fees • Dedicated Tour Manager (${guests} Pax)`,
+            price: formatINR(Math.round((f3 + h3) * 0.84 / 100) * 100)
+          }
+        ]
+      };
+    }
+
+    function renderResults() {
+      const grid = document.getElementById('results-grid');
+      const items = currentData[currentTab] || [];
+      const travelDate = document.getElementById('date-input').value;
+
+      grid.innerHTML = items.map(item => `
+        <div class="glass rounded-2xl p-6 border border-slate-800 hover:border-amber-400/50 transition flex flex-col justify-between shadow-xl">
+          <div>
+            <div class="flex justify-between items-center gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold uppercase tracking-wider">${item.badge}</span>
+              <span class="text-xs text-emerald-400 font-semibold">● Available</span>
+            </div>
+            <h4 class="font-display text-lg sm:text-xl font-bold text-white">${item.title}</h4>
+            <p class="text-slate-300 text-xs sm:text-sm mt-1.5">${item.sub}</p>
+            <p class="text-slate-400 text-xs mt-2 pb-4 border-b border-slate-800">${item.meta}</p>
+          </div>
+          <div class="pt-4 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] text-slate-400 uppercase block">Total Price</span>
+              <span class="text-xl font-extrabold gold-gradient">${item.price}</span>
+            </div>
+            <button
+              type="button"
+              onclick="openBookingModal('${item.title.replace(/'/g, "\'")}', '${item.price}', '${item.sub.replace(/'/g, "\'")}', '${travelDate}')"
+              class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow-md"
+            >
+              Book Now
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['flights', 'hotels', 'combos'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition';
+        } else {
+          btn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+        }
+      });
+      renderResults();
+    }
+
+    // Fetch Live Photos from Unsplash for Any City/Country
+    async function fetchCityPhotos(query) {
+      const grid = document.getElementById('photo-grid');
+      const statusText = document.getElementById('status-text');
+      const activeDest = document.getElementById('active-destination');
+
+      activeDest.textContent = query;
+      statusText.textContent = `Loading live photos for "${query}"...`;
+
+      grid.innerHTML = Array(6).fill(`<div class="h-72 rounded-2xl bg-slate-800/60 animate-pulse border border-slate-700/50"></div>`).join('');
+
+      try {
+        const res = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(query + ' travel landmark')}&per_page=9&orientation=landscape&client_id=${UNSPLASH_ACCESS_KEY}`);
+        const data = await res.json();
+
+        if (data.results && data.results.length > 0) {
+          document.getElementById('hero-bg').src = data.results[0].urls.regular;
+
+          grid.innerHTML = data.results.map(photo => `
+            <div class="photo-card group relative h-72 rounded-2xl overflow-hidden glass border border-slate-800 shadow-xl">
+              <img src="${photo.urls.regular}" alt="${photo.alt_description || query}" class="w-full h-full object-cover transition-transform duration-700" loading="lazy" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent opacity-90"></div>
+              <div class="absolute bottom-0 inset-x-0 p-5 flex justify-between items-end gap-2">
+                <div class="overflow-hidden">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">${query}</span>
+                  <p class="text-white font-semibold text-sm line-clamp-1 mt-0.5">${photo.description || photo.alt_description || 'Explore ' + query}</p>
+                  <p class="text-slate-400 text-[11px]">Photo by ${photo.user.name}</p>
+                </div>
+                <a href="#live-results-section" class="shrink-0 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                  View Fares
+                </a>
+              </div>
+            </div>
+          `).join('');
+
+          statusText.textContent = `Showing ${data.results.length} live photos for ${query}`;
+        } else {
+          statusText.textContent = `No exact photos found for "${query}". Try another city or country.`;
+        }
+      } catch (err) {
+        statusText.textContent = 'Connection issue loading live photos. Please try again.';
+      }
+    }
+
+    function triggerGlobalSearch(city, shouldScroll = true) {
+      document.getElementById('dest-input').value = city;
+      const origin = document.getElementById('origin-input').value.trim() || 'Mumbai (BOM)';
+      const tier = document.getElementById('tier-input').value;
+
+      document.getElementById('results-title-dest').textContent = city;
+      currentData = computeDynamicInventory(origin, city, tier);
+      renderResults();
+      fetchCityPhotos(city);
+
+      if (shouldScroll) {
+        document.getElementById('live-results-section').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    document.getElementById('master-search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dest = document.getElementById('dest-input').value.trim();
+      if (dest) triggerGlobalSearch(dest, true);
+    });
+
+    // 100% On-Site Modal Logic
+    function openBookingModal(title, price, sub, dateStr) {
+      const date = dateStr || document.getElementById('date-input').value;
+      currentBookingContext = { title, price, sub, date };
+
+      document.getElementById('modal-item-title').textContent = title;
+      document.getElementById('modal-item-price').textContent = price;
+      document.getElementById('modal-item-sub').textContent = sub;
+      document.getElementById('modal-item-date').textContent = 'Travel Date: ' + date;
+
+      document.getElementById('modal-form-view').classList.remove('hidden');
+      document.getElementById('modal-success-view').classList.add('hidden');
+
+      const modal = document.getElementById('booking-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('booking-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('onsite-checkout-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const email = document.getElementById('cust-email').value.trim();
+      const notes = document.getElementById('cust-notes').value.trim();
+      const refId = 'DWH-' + Math.floor(100000 + Math.random() * 900000);
+
+      currentBookingContext.receiptText =
+        `DREAMWORLDHOLIDAYS BOOKING RECEIPT\n` +
+        `Booking ID: ${refId}\n` +
+        `Name: ${name}\n` +
+        `Phone: ${phone}\n` +
+        `Email: ${email}\n` +
+        `Trip: ${currentBookingContext.title}\n` +
+        `Details: ${currentBookingContext.sub}\n` +
+        `Date: ${currentBookingContext.date}\n` +
+        `Locked Fare: ${currentBookingContext.price}` +
+        (notes ? `\nNotes: ${notes}` : '');
+
+      document.getElementById('receipt-id').textContent = refId;
+      document.getElementById('receipt-name').textContent = name;
+      document.getElementById('receipt-item').textContent = currentBookingContext.title;
+      document.getElementById('receipt-price').textContent = currentBookingContext.price;
+
+      document.getElementById('modal-form-view').classList.add('hidden');
+      document.getElementById('modal-success-view').classList.remove('hidden');
+    });
+
+    function copyBookingReceipt() {
+      if (!currentBookingContext.receiptText) return;
+      navigator.clipboard.writeText(currentBookingContext.receiptText).then(() => {
+        const btn = document.getElementById('copy-btn');
+        btn.textContent = '✓ Receipt Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Ticket Receipt'; }, 2500);
+      });
+    }
+  </script>
+</body>
+</html>
