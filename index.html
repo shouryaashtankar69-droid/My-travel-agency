@@ -108,18 +108,18 @@
   <!-- Hero Section -->
   <header class="relative pt-24 pb-12 px-4 sm:px-8 max-w-7xl mx-auto">
     <div class="relative rounded-3xl overflow-hidden bg-zinc-950 border border-white/10 min-h-[520px] flex items-end p-6 sm:p-12">
-      <img id="hero-banner-img" src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1920&q=85" alt="World Destination" class="absolute inset-0 w-full h-full object-cover opacity-55 transition-all duration-1000" />
+      <img id="hero-banner-img" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-55 transition-all duration-1000" />
       <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
 
       <div class="relative z-10 max-w-3xl">
         <p class="hero-reveal text-xs font-semibold uppercase tracking-[0.25em] text-zinc-300 mb-3">
-          LIVE GEMINI 2.5 FLASH • WIKIMEDIA COMMONS PHOTOS • INSTANT WHATSAPP BOOKING
+          GEMINI 2.5 FLASH • WIKIMEDIA COMMONS • WHATSAPP BOOKING
         </p>
         <h2 class="hero-reveal text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-white leading-[1.02] mb-4">
           Design Your World.
         </h2>
         <p class="hero-reveal text-zinc-300 text-sm sm:text-lg max-w-xl mb-6 font-normal">
-          Click Generate Itinerary to have Gemini 2.5 Flash build your day-by-day plan live on demand, paired with Wikimedia Commons stop photos and WhatsApp booking.
+          Enter any place on Earth and click Generate Itinerary. Gemini writes every word fresh from scratch while Wikimedia Commons pulls matching photos.
         </p>
 
         <form id="global-search-form" class="hero-reveal flex flex-col sm:flex-row gap-2 max-w-xl">
@@ -128,7 +128,7 @@
             id="destination-search"
             list="world-places-datalist"
             value="Tokyo, Japan"
-            placeholder="Search any country or city in the world..."
+            placeholder="Type any city or country anywhere in the world..."
             class="flex-1 bg-white/10 backdrop-blur-md text-white placeholder-zinc-400 px-4 py-3.5 rounded-full border border-white/20 focus:outline-none focus:border-white text-sm"
             required
           />
@@ -247,43 +247,43 @@
           Transparent Rates: <span id="price-dest-heading" class="text-zinc-300">Tokyo, Japan</span>
         </h3>
       </div>
-      <p id="price-summary-meta" class="text-xs text-zinc-400">2 Travelers • 5 Days • Economy • 4-Star</p>
+      <p id="price-summary-meta" class="text-xs text-zinc-400"></p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
       <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Round-Trip Flights</span>
-          <p id="flight-route-label" class="text-sm font-semibold text-white mt-1">Nagpur ↔ Tokyo</p>
-          <p id="flight-spec-label" class="text-xs text-zinc-400 mt-1">Economy • 2 Pax</p>
+          <p id="flight-route-label" class="text-sm font-semibold text-white mt-1"></p>
+          <p id="flight-spec-label" class="text-xs text-zinc-400 mt-1"></p>
         </div>
         <div class="mt-6 pt-4 border-t border-white/10">
           <span class="text-[11px] text-zinc-500 block">Total Flight Fare</span>
-          <span id="price-flight" class="text-2xl sm:text-3xl font-black text-white">₹84,600</span>
+          <span id="price-flight" class="text-2xl sm:text-3xl font-black text-white"></span>
         </div>
       </div>
 
       <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Accommodation</span>
-          <p id="hotel-tier-label" class="text-sm font-semibold text-white mt-1">4-Star Luxury Stay</p>
-          <p id="hotel-nights-label" class="text-xs text-zinc-400 mt-1">4 Nights • 1 Room(s)</p>
+          <p id="hotel-tier-label" class="text-sm font-semibold text-white mt-1"></p>
+          <p id="hotel-nights-label" class="text-xs text-zinc-400 mt-1"></p>
         </div>
         <div class="mt-6 pt-4 border-t border-white/10">
           <span class="text-[11px] text-zinc-500 block">Total Hotel Stay</span>
-          <span id="price-hotel" class="text-2xl sm:text-3xl font-black text-white">₹52,000</span>
+          <span id="price-hotel" class="text-2xl sm:text-3xl font-black text-white"></span>
         </div>
       </div>
 
       <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Custom Add-Ons</span>
-          <p id="addons-list-label" class="text-sm font-semibold text-white mt-1">Transfers, Meals & Tours</p>
+          <p id="addons-list-label" class="text-sm font-semibold text-white mt-1"></p>
           <p class="text-xs text-zinc-400 mt-1">Tailored to group size</p>
         </div>
         <div class="mt-6 pt-4 border-t border-white/10">
           <span class="text-[11px] text-zinc-500 block">Inclusions Total</span>
-          <span id="price-addons" class="text-2xl sm:text-3xl font-black text-white">₹28,500</span>
+          <span id="price-addons" class="text-2xl sm:text-3xl font-black text-white"></span>
         </div>
       </div>
 
@@ -291,11 +291,11 @@
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">All-Inclusive Package</span>
           <p class="text-sm font-bold text-black mt-1">Complete Custom Trip</p>
-          <p id="price-per-person" class="text-xs text-zinc-600 mt-1">₹82,550 per person</p>
+          <p id="price-per-person" class="text-xs text-zinc-600 mt-1"></p>
         </div>
         <div class="mt-6 pt-4 border-t border-black/10">
           <span class="text-[11px] text-zinc-500 font-semibold block">Grand Total (INR)</span>
-          <span id="price-total" class="text-3xl sm:text-4xl font-black tracking-tight text-black">₹1,65,100</span>
+          <span id="price-total" class="text-3xl sm:text-4xl font-black tracking-tight text-black"></span>
         </div>
       </div>
     </div>
@@ -309,7 +309,7 @@
         <h3 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">
           <span id="itin-days-heading">5-Day</span> Schedule: <span id="itin-dest-heading" class="text-zinc-300">Tokyo, Japan</span>
         </h3>
-        <p id="itin-status" class="text-xs text-zinc-400 mt-1">Click "Generate Itinerary" to call Gemini 2.5 Flash live</p>
+        <p id="itin-status" class="text-xs text-zinc-400 mt-1"></p>
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
@@ -322,30 +322,28 @@
       </div>
     </div>
 
-    <div id="itinerary-list" class="space-y-6">
-      <div class="card-surface rounded-3xl p-8 text-center space-y-3">
-        <p class="text-sm font-bold text-white">Ready to Generate Live with Gemini 2.5 Flash</p>
-        <p class="text-xs text-zinc-400 max-w-lg mx-auto">
-          Set your destination, departure city, and days above, then click <strong class="text-white">Generate Itinerary</strong> to create a fresh AI itinerary on demand with Wikimedia Commons photos.
-        </p>
-      </div>
-    </div>
+    <div id="itinerary-list" class="space-y-6"></div>
   </section>
 
-  <!-- All Countries & Cities Directory -->
+  <!-- Gemini-Powered World Suggestions -->
   <section id="atlas" class="py-14 px-4 sm:px-8 max-w-7xl mx-auto border-t border-white/10">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
       <div>
         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">04 / WORLD DIRECTORY</p>
-        <h3 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">Every Country & City in the World</h3>
-        <p id="atlas-count-label" class="text-xs text-zinc-400 mt-1">Countries & major/offbeat cities</p>
+        <h3 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">AI-Curated Destinations & Cities</h3>
+        <p id="atlas-count-label" class="text-xs text-zinc-400 mt-1"></p>
       </div>
-      <input
-        type="text"
-        id="atlas-filter"
-        placeholder="Filter any country or city (e.g., Tokyo, Nauru, Tuvalu, Chad, Jaipur, Tromso)..."
-        class="w-full md:w-96 bg-zinc-900 text-white placeholder-zinc-500 px-4 py-2.5 rounded-full border border-white/15 focus:border-white focus:outline-none text-xs sm:text-sm"
-      />
+      <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+        <input
+          type="text"
+          id="atlas-filter"
+          placeholder="Ask Gemini for any country, region, or city..."
+          class="w-full sm:w-80 bg-zinc-900 text-white placeholder-zinc-500 px-4 py-2.5 rounded-full border border-white/15 focus:border-white focus:outline-none text-xs sm:text-sm"
+        />
+        <button type="button" id="refresh-atlas-btn" class="bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold px-4 py-2.5 rounded-full border border-white/15 transition shrink-0">
+          Ask Gemini for Places
+        </button>
+      </div>
     </div>
 
     <div class="flex flex-wrap gap-2 mb-6" id="region-tabs">
@@ -364,7 +362,7 @@
   <!-- Footer -->
   <footer class="border-t border-white/10 py-10 px-4 sm:px-8 max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-zinc-500">
     <span class="font-extrabold text-white tracking-tight uppercase">DREAMWORLDHOLIDAYS</span>
-    <span>On-Demand Gemini 2.5 Flash • Wikimedia Commons • WhatsApp (+91 9370221910)</span>
+    <span>100% Gemini-Authored Copy • Wikimedia Commons • WhatsApp (+91 9370221910)</span>
     <span>© 2026 Dreamworldholidays</span>
   </footer>
 
@@ -373,67 +371,10 @@
     const GEMINI_MODEL = 'gemini-2.5-flash';
     const AGENCY_WHATSAPP_NUMBER = '919370221910';
 
-    const WORLD_ATLAS = [
-      { country: 'Japan', region: 'Asia', cities: ['Tokyo', 'Kyoto', 'Osaka', 'Sapporo', 'Hiroshima', 'Nara'] },
-      { country: 'India', region: 'Asia', cities: ['Nagpur', 'Mumbai', 'New Delhi', 'Jaipur', 'Udaipur', 'Goa', 'Kochi', 'Leh', 'Varanasi', 'Bengaluru'] },
-      { country: 'Thailand', region: 'Asia', cities: ['Bangkok', 'Chiang Mai', 'Phuket', 'Krabi'] },
-      { country: 'Indonesia', region: 'Asia', cities: ['Bali', 'Jakarta', 'Yogyakarta', 'Lombok'] },
-      { country: 'Vietnam', region: 'Asia', cities: ['Hanoi', 'Ho Chi Minh City', 'Da Nang', 'Hoi An'] },
-      { country: 'Singapore', region: 'Asia', cities: ['Singapore'] },
-      { country: 'Malaysia', region: 'Asia', cities: ['Kuala Lumpur', 'Penang', 'Langkawi'] },
-      { country: 'South Korea', region: 'Asia', cities: ['Seoul', 'Busan', 'Jeju City'] },
-      { country: 'Nepal', region: 'Asia', cities: ['Kathmandu', 'Pokhara'] },
-      { country: 'Sri Lanka', region: 'Asia', cities: ['Colombo', 'Kandy', 'Galle'] },
-      { country: 'Maldives', region: 'Asia', cities: ['Male', 'Maafushi'] },
-      { country: 'United Arab Emirates', region: 'Middle East', cities: ['Dubai', 'Abu Dhabi', 'Sharjah'] },
-      { country: 'Saudi Arabia', region: 'Middle East', cities: ['Riyadh', 'Jeddah', 'AlUla'] },
-      { country: 'Qatar', region: 'Middle East', cities: ['Doha'] },
-      { country: 'Oman', region: 'Middle East', cities: ['Muscat', 'Nizwa', 'Salalah'] },
-      { country: 'Jordan', region: 'Middle East', cities: ['Amman', 'Petra', 'Wadi Rum'] },
-      { country: 'Turkey', region: 'Europe', cities: ['Istanbul', 'Cappadocia', 'Antalya', 'Izmir'] },
-      { country: 'United Kingdom', region: 'Europe', cities: ['London', 'Edinburgh', 'Manchester', 'Bath'] },
-      { country: 'France', region: 'Europe', cities: ['Paris', 'Nice', 'Lyon', 'Marseille'] },
-      { country: 'Italy', region: 'Europe', cities: ['Rome', 'Venice', 'Florence', 'Milan', 'Naples'] },
-      { country: 'Spain', region: 'Europe', cities: ['Madrid', 'Barcelona', 'Seville', 'Valencia'] },
-      { country: 'Switzerland', region: 'Europe', cities: ['Zurich', 'Lucerne', 'Interlaken', 'Geneva'] },
-      { country: 'Germany', region: 'Europe', cities: ['Berlin', 'Munich', 'Frankfurt', 'Hamburg'] },
-      { country: 'Netherlands', region: 'Europe', cities: ['Amsterdam', 'Rotterdam'] },
-      { country: 'Greece', region: 'Europe', cities: ['Athens', 'Santorini', 'Thessaloniki'] },
-      { country: 'Norway', region: 'Europe', cities: ['Oslo', 'Bergen', 'Tromso'] },
-      { country: 'Iceland', region: 'Europe', cities: ['Reykjavik', 'Vik'] },
-      { country: 'Egypt', region: 'Africa', cities: ['Cairo', 'Luxor', 'Aswan', 'Hurghada'] },
-      { country: 'Morocco', region: 'Africa', cities: ['Marrakech', 'Chefchaouen', 'Casablanca', 'Fes'] },
-      { country: 'South Africa', region: 'Africa', cities: ['Cape Town', 'Johannesburg', 'Durban'] },
-      { country: 'Kenya', region: 'Africa', cities: ['Nairobi', 'Mombasa'] },
-      { country: 'Tanzania', region: 'Africa', cities: ['Arusha', 'Zanzibar City'] },
-      { country: 'Chad', region: 'Africa', cities: ['N\'Djamena'] },
-      { country: 'United States', region: 'Americas', cities: ['New York City', 'Los Angeles', 'San Francisco', 'Las Vegas', 'Chicago', 'Miami'] },
-      { country: 'Canada', region: 'Americas', cities: ['Toronto', 'Vancouver', 'Montreal', 'Banff'] },
-      { country: 'Mexico', region: 'Americas', cities: ['Mexico City', 'Cancun', 'Oaxaca'] },
-      { country: 'Brazil', region: 'Americas', cities: ['Rio de Janeiro', 'Sao Paulo', 'Salvador'] },
-      { country: 'Peru', region: 'Americas', cities: ['Lima', 'Cusco', 'Arequipa'] },
-      { country: 'Argentina', region: 'Americas', cities: ['Buenos Aires', 'Bariloche'] },
-      { country: 'Australia', region: 'Oceania', cities: ['Sydney', 'Melbourne', 'Brisbane', 'Perth'] },
-      { country: 'New Zealand', region: 'Oceania', cities: ['Auckland', 'Queenstown', 'Wellington'] },
-      { country: 'Fiji', region: 'Oceania', cities: ['Nadi', 'Suva'] },
-      { country: 'Tuvalu', region: 'Oceania', cities: ['Funafuti'] },
-      { country: 'Nauru', region: 'Oceania', cities: ['Yaren'] }
-    ];
-
     let currentDestination = 'Tokyo, Japan';
     let activeRegion = 'All';
-    let latestPricingSummary = {
-      origin: 'Nagpur',
-      dest: 'Tokyo, Japan',
-      days: 5,
-      nights: 4,
-      headCount: 2,
-      cabin: 'Economy',
-      hotel: '4-Star',
-      grandTotalText: '₹1,65,100',
-      perPersonText: '₹82,550 per person',
-      addonsText: 'Transfers, Meals, Tours'
-    };
+    let aiPlacesList = [];
+    let latestPricingSummary = null;
     let latestDayPlans = [];
     const usedPhotoUrlsGlobal = new Set();
     const commonsCache = new Map();
@@ -453,71 +394,15 @@
       }[m]));
     }
 
-    function formatDateOffset(baseDateStr, offsetDays) {
-      const base = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
-      base.setDate(base.getDate() + offsetDays);
-      return base.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-    }
-
-    // Live Gemini 2.5 Flash call on click
-    async function generateLiveGeminiItinerary({ dest, origin, days, nights, hotel, cabin, headCount, startDateStr, addonsText, nonce }) {
+    async function callGeminiStructured({ prompt, responseSchema, temperature = 0.85 }) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
-
-      const prompt = [
-        `You are a specialist international travel planner for a luxury agency.`,
-        `Generate a completely fresh, custom ${days}-day (${nights}-night) itinerary right now for "${dest}" departing from and returning to "${origin}".`,
-        `Request ID: ${nonce} | Travelers: ${headCount} pax | Cabin: ${cabin} | Stay: ${hotel} | Inclusions: ${addonsText} | Departure Date: ${startDateStr || 'Flexible'}.`,
-        `First identify real top areas/neighborhoods, iconic buildings/landmarks, scenic spots, and experiences in "${dest}", and build each day around real places in "${dest}" with zero generic copy-paste across days.`,
-        `Day 1: arrival from ${origin}, transfer/check-in at ${hotel}, and initial exploration in ${dest}.`,
-        `Middle days: distinct areas, buildings, scenery, and things to do in ${dest}.`,
-        `Day ${days}: morning stop in ${dest}, hotel check-out, and return travel to ${origin}.`,
-        `For every stop, include "name", "area", "slot", "photoQuery" (specific real place + ${dest} for Wikimedia Commons), and "desc".`
-      ].join('\n');
-
-      const responseSchema = {
-        type: 'OBJECT',
-        properties: {
-          overview: { type: 'STRING' },
-          topAreas: { type: 'ARRAY', items: { type: 'STRING' } },
-          highlightsSummary: { type: 'STRING' },
-          days: {
-            type: 'ARRAY',
-            items: {
-              type: 'OBJECT',
-              properties: {
-                day: { type: 'INTEGER' },
-                phase: { type: 'STRING' },
-                title: { type: 'STRING' },
-                timeline: { type: 'ARRAY', items: { type: 'STRING' } },
-                sightseeing: {
-                  type: 'ARRAY',
-                  items: {
-                    type: 'OBJECT',
-                    properties: {
-                      name: { type: 'STRING' },
-                      area: { type: 'STRING' },
-                      slot: { type: 'STRING' },
-                      photoQuery: { type: 'STRING' },
-                      desc: { type: 'STRING' }
-                    },
-                    required: ['name', 'area', 'slot', 'photoQuery', 'desc']
-                  }
-                }
-              },
-              required: ['day', 'phase', 'title', 'timeline', 'sightseeing']
-            }
-          }
-        },
-        required: ['overview', 'topAreas', 'highlightsSummary', 'days']
-      };
-
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: {
-            temperature: 0.75,
+            temperature,
             responseMimeType: 'application/json',
             responseSchema
           }
@@ -526,35 +411,101 @@
 
       const data = await res.json();
       if (!res.ok) {
-        const apiMsg = data?.error?.message || `HTTP ${res.status}`;
-        throw new Error(apiMsg);
+        throw new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
       }
-
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!rawText) {
-        throw new Error('Gemini returned an empty response.');
+        throw new Error('Gemini returned empty text.');
       }
-
-      const parsed = JSON.parse(rawText);
-      if (!Array.isArray(parsed.days) || parsed.days.length === 0) {
-        throw new Error('Gemini returned no day plans.');
-      }
-
-      parsed.days = parsed.days.map((d, idx) => ({
-        day: d.day || idx + 1,
-        dateLabel: formatDateOffset(startDateStr, idx),
-        phase: d.phase || `DAY ${idx + 1} OF ${days}`,
-        title: d.title || `Day ${idx + 1} in ${dest}`,
-        timeline: Array.isArray(d.timeline) && d.timeline.length ? d.timeline : [`Explore ${dest}.`],
-        sightseeing: Array.isArray(d.sightseeing) ? d.sightseeing : []
-      }));
-
-      return parsed;
+      return JSON.parse(rawText);
     }
 
-    // Wikimedia Commons API photo lookup
+    // Ask Gemini directly to write the itinerary from scratch
+    async function askGeminiForFullItinerary({ dest, origin, days, nights, hotel, cabin, headCount, startDateStr, addonsText, runNonce }) {
+      const prompt = [
+        `Write a completely original, bespoke ${days}-day (${nights}-night) travel plan for "${dest}" departing from and returning to "${origin}".`,
+        `Generation token: ${runNonce}. Travelers: ${headCount} pax. Flight cabin: ${cabin}. Accommodation: ${hotel}. Inclusions: ${addonsText}. Departure date: ${startDateStr || 'Open'}.`,
+        `Do NOT use generic or formulaic wording. Invent fresh, natural headings, notes, and descriptions tailored to "${dest}"'s real neighborhoods, streets, architecture, landscapes, food, and local rhythm.`,
+        `Every stop must include a specific "wikimediaQuery" for Wikimedia Commons image search and a unique "photoCaption" written for that stop.`
+      ].join('\n');
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          headline: { type: 'STRING' },
+          editorialIntro: { type: 'STRING' },
+          heroWikimediaQuery: { type: 'STRING' },
+          days: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                dayNumber: { type: 'INTEGER' },
+                dayBadge: { type: 'STRING' },
+                dayTitle: { type: 'STRING' },
+                notes: {
+                  type: 'ARRAY',
+                  items: { type: 'STRING' }
+                },
+                stops: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      stopTitle: { type: 'STRING' },
+                      locationTag: { type: 'STRING' },
+                      timeOfDay: { type: 'STRING' },
+                      description: { type: 'STRING' },
+                      wikimediaQuery: { type: 'STRING' },
+                      photoCaption: { type: 'STRING' }
+                    },
+                    required: ['stopTitle', 'locationTag', 'timeOfDay', 'description', 'wikimediaQuery', 'photoCaption']
+                  }
+                }
+              },
+              required: ['dayNumber', 'dayBadge', 'dayTitle', 'notes', 'stops']
+            }
+          }
+        },
+        required: ['headline', 'editorialIntro', 'heroWikimediaQuery', 'days']
+      };
+
+      return callGeminiStructured({ prompt, responseSchema: schema, temperature: 0.9 });
+    }
+
+    // Ask Gemini to generate destination/city suggestions dynamically (no hardcoded atlas)
+    async function askGeminiForDestinationSuggestions(region, filterText) {
+      const prompt = [
+        `List 12 diverse travel destinations (countries and/or notable cities) for region: "${region}"${filterText ? ` matching or inspired by "${filterText}"` : ''}.`,
+        `For each item, return "destination" (e.g. "Kyoto, Japan" or "Oman"), "region", a short custom "blurb" written by you, and 3-5 "subPlaces" (specific neighborhoods, towns, or landmarks).`
+      ].join('\n');
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          places: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                destination: { type: 'STRING' },
+                region: { type: 'STRING' },
+                blurb: { type: 'STRING' },
+                subPlaces: { type: 'ARRAY', items: { type: 'STRING' } }
+              },
+              required: ['destination', 'region', 'blurb', 'subPlaces']
+            }
+          }
+        },
+        required: ['places']
+      };
+
+      const res = await callGeminiStructured({ prompt, responseSchema: schema, temperature: 0.85 });
+      return Array.isArray(res.places) ? res.places : [];
+    }
+
     async function fetchWikimediaCommonsPhoto(query) {
-      const cleanQuery = (query || '').replace(/[^\w\s-]/g, ' ').trim();
+      const cleanQuery = (query || '').trim();
       if (!cleanQuery) return '';
 
       if (commonsCache.has(cleanQuery)) {
@@ -581,9 +532,9 @@
             const info = p.imageinfo && p.imageinfo[0];
             const mime = (info?.mime || '').toLowerCase();
             const url = info?.thumburl || info?.url || '';
-            const isPhoto = mime === 'image/jpeg' || mime === 'image/png' || mime === 'image/webp';
+            const isBitmap = mime === 'image/jpeg' || mime === 'image/png' || mime === 'image/webp';
             const isClean = !title.includes('icon') && !title.includes('logo') && !title.includes('flag_') && !title.includes('coat_of_arms') && !title.includes('locator') && !title.includes('map');
-            return Boolean(url) && isPhoto && isClean;
+            return Boolean(url) && isBitmap && isClean;
           })
           .map(p => p.imageinfo[0].thumburl || p.imageinfo[0].url);
 
@@ -602,57 +553,47 @@
     }
 
     function buildWhatsAppBookingUrl() {
-      const s = latestPricingSummary;
-      const dayLines = latestDayPlans
-        .slice(0, 7)
-        .map(d => `Day ${d.day}: ${d.sightseeing.map(sp => sp.name).join(' + ')}`)
-        .join('\n');
-      const extraNote = latestDayPlans.length > 7 ? `\n...and ${latestDayPlans.length - 7} more day(s)` : '';
-
-      const message = [
-        `Hello DREAMWORLDHOLIDAYS, I want to book this AI itinerary:`,
-        `Destination: ${s.dest}`,
-        `Departure: ${s.origin} | Duration: ${s.days} Days / ${s.nights} Nights`,
-        `Travelers: ${s.headCount} Pax | Cabin: ${s.cabin} | Stay: ${s.hotel}`,
-        `Inclusions: ${s.addonsText}`,
-        `Estimated Package: ${s.grandTotalText} (${s.perPersonText})`,
+      const s = latestPricingSummary || {};
+      const lines = latestDayPlans.map(d => `${d.dayBadge}: ${d.dayTitle}`);
+      const text = [
+        `DREAMWORLDHOLIDAYS Booking Inquiry`,
+        `Destination: ${s.dest || currentDestination}`,
+        `Route: ${s.origin || ''} ↔ ${s.dest || currentDestination}`,
+        `Duration: ${s.days || ''} Days / ${s.nights || ''} Nights`,
+        `Travelers: ${s.headCount || ''} | Cabin: ${s.cabin || ''} | Stay: ${s.hotel || ''}`,
+        `Inclusions: ${s.addonsText || ''}`,
+        `Total Estimate: ${s.grandTotalText || ''} (${s.perPersonText || ''})`,
         ``,
-        `Day-by-Day Plan:`,
-        `${dayLines}${extraNote}`
+        ...lines
       ].join('\n');
 
-      return `https://wa.me/${AGENCY_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      return `https://wa.me/${AGENCY_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
     }
 
     function updateWhatsAppLinks() {
       const waUrl = buildWhatsAppBookingUrl();
-      const itinBtn = document.getElementById('itin-whatsapp-cta');
-      const navBtn = document.getElementById('nav-whatsapp-cta');
-      if (itinBtn) itinBtn.href = waUrl;
-      if (navBtn) navBtn.href = waUrl;
+      document.getElementById('itin-whatsapp-cta').href = waUrl;
+      document.getElementById('nav-whatsapp-cta').href = waUrl;
     }
 
-    let renderSeq = 0;
+    let itinerarySeq = 0;
 
-    async function triggerLiveItineraryGeneration(shouldScroll = false) {
-      const seq = ++renderSeq;
+    async function runGeminiItinerary(shouldScroll = false) {
+      const seq = ++itinerarySeq;
       usedPhotoUrlsGlobal.clear();
 
       const container = document.getElementById('itinerary-list');
       const status = document.getElementById('itin-status');
-      const genBtn = document.getElementById('generate-itin-btn');
+      const btn = document.getElementById('generate-itin-btn');
 
       const days = parseInt(document.getElementById('cfg-days').value, 10);
-      const origin = document.getElementById('cfg-origin').value.trim() || 'Nagpur';
+      const origin = document.getElementById('cfg-origin').value.trim();
       const hotel = document.getElementById('cfg-hotel').value;
       const cabin = document.getElementById('cfg-cabin').value;
       const adults = parseInt(document.getElementById('cfg-adults').value, 10);
       const children = parseInt(document.getElementById('cfg-children').value, 10);
       const headCount = adults + children;
       const startDateStr = document.getElementById('cfg-date').value;
-      const parts = currentDestination.split(',').map(s => s.trim());
-      const cityShort = parts[0];
-      const countryName = parts[1] || parts[0];
 
       document.getElementById('itin-days-heading').textContent = `${days}-Day`;
       document.getElementById('itin-dest-heading').textContent = currentDestination;
@@ -661,19 +602,13 @@
         document.getElementById('itinerary').scrollIntoView({ behavior: 'smooth' });
       }
 
-      genBtn.disabled = true;
-      genBtn.textContent = 'Generating...';
-      status.textContent = `Calling Gemini 2.5 Flash live for ${days}-day ${currentDestination}...`;
-
-      container.innerHTML = `
-        <div class="card-surface rounded-3xl p-8 text-center space-y-2">
-          <p class="text-sm font-bold text-white">Gemini 2.5 Flash is generating your ${days}-day ${escapeHtml(currentDestination)} itinerary...</p>
-          <p class="text-xs text-zinc-400">Building real areas, landmarks, activities & Wikimedia Commons photos on demand.</p>
-        </div>
-      `;
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+      status.textContent = `Requesting fresh ${days}-day ${currentDestination} copy from Gemini 2.5 Flash...`;
+      container.innerHTML = '';
 
       try {
-        const aiPlan = await generateLiveGeminiItinerary({
+        const ai = await askGeminiForFullItinerary({
           dest: currentDestination,
           origin,
           days,
@@ -682,199 +617,161 @@
           cabin,
           headCount,
           startDateStr,
-          addonsText: latestPricingSummary.addonsText,
-          nonce: `${Date.now()}-${seq}`
+          addonsText: latestPricingSummary?.addonsText || '',
+          runNonce: `${Date.now()}-${seq}`
         });
 
-        if (seq !== renderSeq) return;
+        if (seq !== itinerarySeq) return;
 
-        status.textContent = `Fetching Wikimedia Commons photos for ${currentDestination} stops...`;
-
-        const heroPhoto = await fetchWikimediaCommonsPhoto(`${cityShort} ${countryName}`);
-        if (seq !== renderSeq) return;
-        if (heroPhoto) {
-          document.getElementById('hero-banner-img').src = heroPhoto;
+        const heroUrl = await fetchWikimediaCommonsPhoto(ai.heroWikimediaQuery || currentDestination);
+        if (seq !== itinerarySeq) return;
+        if (heroUrl) {
+          document.getElementById('hero-banner-img').src = heroUrl;
         }
 
-        const preparedDays = [];
-        for (const d of aiPlan.days) {
-          const spots = [];
-          for (const sp of d.sightseeing) {
-            const q = sp.photoQuery || `${sp.name} ${cityShort}`;
-            let imgUrl = await fetchWikimediaCommonsPhoto(q);
-            if (!imgUrl) {
-              imgUrl = await fetchWikimediaCommonsPhoto(`${sp.area || cityShort} ${countryName}`);
-            }
-            spots.push({ ...sp, photoUrl: imgUrl });
+        const builtDays = [];
+        for (const dayObj of (ai.days || [])) {
+          const builtStops = [];
+          for (const st of (dayObj.stops || [])) {
+            const photoUrl = await fetchWikimediaCommonsPhoto(st.wikimediaQuery);
+            builtStops.push({ ...st, photoUrl });
           }
-          preparedDays.push({ ...d, sightseeing: spots });
+          builtDays.push({ ...dayObj, stops: builtStops });
         }
 
-        if (seq !== renderSeq) return;
+        if (seq !== itinerarySeq) return;
 
-        latestDayPlans = preparedDays;
+        latestDayPlans = builtDays;
         updateWhatsAppLinks();
 
-        const areasText = Array.isArray(aiPlan.topAreas) && aiPlan.topAreas.length
-          ? `<p class="text-xs text-zinc-400 mt-2"><strong class="text-white">Key Areas:</strong> ${escapeHtml(aiPlan.topAreas.join(' • '))}</p>`
-          : '';
-
-        const headerCardHTML = `
+        const topCard = `
           <div class="card-surface rounded-3xl p-6 sm:p-8 space-y-2">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400">GENERATED LIVE BY GEMINI 2.5 FLASH</span>
-              <span class="text-xs text-zinc-400">${days} Days • ${escapeHtml(origin)} ↔ ${escapeHtml(currentDestination)}</span>
-            </div>
-            <p class="text-sm text-zinc-200 leading-relaxed">${escapeHtml(aiPlan.overview)}</p>
-            <p class="text-xs text-zinc-300 leading-relaxed">${escapeHtml(aiPlan.highlightsSummary || '')}</p>
-            ${areasText}
+            <h4 class="text-xl sm:text-2xl font-extrabold text-white">${escapeHtml(ai.headline)}</h4>
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${escapeHtml(ai.editorialIntro)}</p>
           </div>
         `;
 
-        const daysHTML = preparedDays.map((plan) => {
-          const cards = plan.sightseeing.map((item) => {
-            const mediaBlock = item.photoUrl
-              ? `<img src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(item.name)}" class="img-zoom w-full h-full object-cover" loading="lazy" />`
-              : `<div class="w-full h-full flex items-center justify-center text-xs text-zinc-500 px-4 text-center">No Wikimedia Commons image found for "${escapeHtml(item.photoQuery || item.name)}"</div>`;
+        const dayCards = builtDays.map((d) => {
+          const stopCards = d.stops.map((sp) => {
+            const imgEl = sp.photoUrl
+              ? `<img src="${escapeHtml(sp.photoUrl)}" alt="${escapeHtml(sp.photoCaption || sp.stopTitle)}" class="img-zoom w-full h-full object-cover" loading="lazy" />`
+              : `<div class="w-full h-full flex items-center justify-center text-xs text-zinc-500 p-4 text-center">${escapeHtml(sp.wikimediaQuery)}</div>`;
 
             return `
               <div class="group rounded-2xl overflow-hidden bg-zinc-900/90 border border-white/10 flex flex-col">
                 <div class="relative h-48 w-full overflow-hidden bg-zinc-950">
-                  ${mediaBlock}
+                  ${imgEl}
                   <span class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-white/10">
-                    ${escapeHtml(item.slot)}
+                    ${escapeHtml(sp.timeOfDay)}
                   </span>
                 </div>
-                <div class="p-4 flex-1 flex flex-col justify-between">
+                <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
                   <div>
-                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">${escapeHtml(item.area || currentDestination)}</p>
-                    <h5 class="text-sm font-bold text-white leading-snug">${escapeHtml(item.name)}</h5>
-                    <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${escapeHtml(item.desc)}</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">${escapeHtml(sp.locationTag)}</p>
+                    <h5 class="text-sm font-bold text-white leading-snug mt-0.5">${escapeHtml(sp.stopTitle)}</h5>
+                    <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${escapeHtml(sp.description)}</p>
                   </div>
+                  <p class="text-[11px] text-zinc-300 border-t border-white/10 pt-2">${escapeHtml(sp.photoCaption)}</p>
                 </div>
               </div>
             `;
           }).join('');
 
-          const gridCols = plan.sightseeing.length === 1 ? 'grid-cols-1 max-w-md' : 'grid-cols-1 sm:grid-cols-2';
+          const cols = d.stops.length === 1 ? 'grid-cols-1 max-w-md' : 'grid-cols-1 sm:grid-cols-2';
 
           return `
             <div class="card-surface rounded-3xl p-6 sm:p-8 space-y-6">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
                 <div>
-                  <span class="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-400">
-                    DAY ${plan.day} • ${escapeHtml(plan.dateLabel)} • ${escapeHtml(plan.phase)}
-                  </span>
-                  <h4 class="text-xl sm:text-2xl font-extrabold text-white mt-1">${escapeHtml(plan.title)}</h4>
+                  <span class="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-400">${escapeHtml(d.dayBadge)}</span>
+                  <h4 class="text-xl sm:text-2xl font-extrabold text-white mt-1">${escapeHtml(d.dayTitle)}</h4>
                 </div>
-                <span class="text-xs font-semibold text-zinc-300 bg-zinc-900 px-3.5 py-1.5 rounded-full border border-white/10 self-start sm:self-auto">
-                  Day ${plan.day} of ${days}
-                </span>
               </div>
 
               <ul class="space-y-2 text-xs sm:text-sm text-zinc-300">
-                ${plan.timeline.map(line => `
+                ${(d.notes || []).map(n => `
                   <li class="flex items-start gap-2.5">
                     <span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-white shrink-0"></span>
-                    <span>${escapeHtml(line)}</span>
+                    <span>${escapeHtml(n)}</span>
                   </li>
                 `).join('')}
               </ul>
 
-              ${plan.sightseeing.length ? `
-                <div>
-                  <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-3">
-                    Day ${plan.day} Stops & Wikimedia Commons Photos
-                  </p>
-                  <div class="grid ${gridCols} gap-4">
-                    ${cards}
-                  </div>
-                </div>
-              ` : ''}
+              ${d.stops.length ? `<div class="grid ${cols} gap-4">${stopCards}</div>` : ''}
             </div>
           `;
         }).join('');
 
-        container.innerHTML = headerCardHTML + daysHTML;
-        status.textContent = `Live Gemini 2.5 Flash itinerary generated for ${currentDestination} (${days} days)`;
-        gsap.fromTo('#itinerary-list > div', { opacity: 0.6, y: 10 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05 });
+        container.innerHTML = topCard + dayCards;
+        status.textContent = `${escapeHtml(ai.headline)} • ${escapeHtml(currentDestination)}`;
+        gsap.fromTo('#itinerary-list > div', { opacity: 0.65, y: 10 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05 });
       } catch (err) {
-        if (seq !== renderSeq) return;
-        status.textContent = `Gemini error: ${err.message}`;
+        if (seq !== itinerarySeq) return;
+        status.textContent = err.message;
         container.innerHTML = `
           <div class="card-surface rounded-3xl p-6 sm:p-8 space-y-3 border border-white/20">
-            <p class="text-sm font-bold text-white">Could not generate itinerary from Gemini API</p>
-            <p class="text-xs text-zinc-300 font-mono bg-zinc-950 p-3 rounded-xl border border-white/10">${escapeHtml(err.message)}</p>
-            <button type="button" onclick="triggerLiveItineraryGeneration(false)" class="bg-white text-black text-xs font-bold px-4 py-2 rounded-full">
-              Retry Gemini Request
+            <p class="text-sm font-bold text-white">${escapeHtml(err.message)}</p>
+            <button type="button" onclick="runGeminiItinerary(false)" class="bg-white text-black text-xs font-bold px-4 py-2 rounded-full">
+              Retry
             </button>
           </div>
         `;
       } finally {
-        if (seq === renderSeq) {
-          genBtn.disabled = false;
-          genBtn.textContent = 'Generate Itinerary';
+        if (seq === itinerarySeq) {
+          btn.disabled = false;
+          btn.textContent = 'Generate Itinerary';
         }
       }
     }
 
-    function populateDatalist() {
-      const dl = document.getElementById('world-places-datalist');
-      let optionsHTML = '';
-      WORLD_ATLAS.forEach(item => {
-        optionsHTML += `<option value="${item.country}">`;
-        item.cities.forEach(city => {
-          optionsHTML += `<option value="${city}, ${item.country}">`;
-        });
-      });
-      dl.innerHTML = optionsHTML;
-    }
-
-    function renderAtlas() {
+    async function loadAiWorldSuggestions() {
       const grid = document.getElementById('world-atlas-grid');
-      const query = document.getElementById('atlas-filter').value.trim().toLowerCase();
+      const countLabel = document.getElementById('atlas-count-label');
+      const filterVal = document.getElementById('atlas-filter').value.trim();
 
-      const filtered = WORLD_ATLAS.filter(item => {
-        const matchesRegion = activeRegion === 'All' || item.region === activeRegion;
-        const matchesQuery = !query ||
-          item.country.toLowerCase().includes(query) ||
-          item.region.toLowerCase().includes(query) ||
-          item.cities.some(c => c.toLowerCase().includes(query));
-        return matchesRegion && matchesQuery;
-      });
+      countLabel.textContent = activeRegion;
+      grid.innerHTML = '';
 
-      const totalCities = filtered.reduce((acc, item) => acc + item.cities.length, 0);
-      document.getElementById('atlas-count-label').textContent =
-        `Showing ${filtered.length} countries & ${totalCities} cities${activeRegion !== 'All' ? ' in ' + activeRegion : ''}`;
+      try {
+        const places = await askGeminiForDestinationSuggestions(activeRegion, filterVal);
+        aiPlacesList = places;
+        countLabel.textContent = `${places.length} • ${activeRegion}`;
 
-      grid.innerHTML = filtered.map(item => `
-        <div class="card-surface rounded-2xl p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <button type="button" onclick="selectDestination('${item.country.replace(/'/g, "\\'")}', true)" class="text-base font-bold text-white hover:underline text-left">
-                ${item.country}
-              </button>
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 px-2 py-0.5 rounded-full bg-zinc-900 border border-white/5">
-                ${item.region}
-              </span>
+        const dl = document.getElementById('world-places-datalist');
+        dl.innerHTML = places.map(p => `<option value="${escapeHtml(p.destination)}">`).join('');
+
+        grid.innerHTML = places.map(item => `
+          <div class="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="selectDestination('${escapeHtml(item.destination).replace(/'/g, "\\'")}', true)" class="text-base font-bold text-white hover:underline text-left">
+                  ${escapeHtml(item.destination)}
+                </button>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 px-2 py-0.5 rounded-full bg-zinc-900 border border-white/10">
+                  ${escapeHtml(item.region)}
+                </span>
+              </div>
+              <p class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(item.blurb)}</p>
             </div>
-            <div class="flex flex-wrap gap-1.5 mt-3">
-              ${item.cities.map(city => {
-                const full = `${city}, ${item.country}`.replace(/'/g, "\\'");
+            <div class="flex flex-wrap gap-1.5">
+              ${(item.subPlaces || []).map(sub => {
+                const combined = `${sub}, ${item.destination}`;
                 return `
                   <button
                     type="button"
-                    onclick="selectDestination('${full}', true)"
+                    onclick="selectDestination('${escapeHtml(combined).replace(/'/g, "\\'")}', true)"
                     class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 text-zinc-300 hover:bg-white hover:text-black transition"
                   >
-                    ${city}
+                    ${escapeHtml(sub)}
                   </button>
                 `;
               }).join('')}
             </div>
           </div>
-        </div>
-      `).join('');
+        `).join('');
+      } catch (err) {
+        countLabel.textContent = err.message;
+      }
     }
 
     function filterRegion(region) {
@@ -886,13 +783,19 @@
           btn.className = 'region-btn pill-inactive px-4 py-1.5 rounded-full text-xs font-semibold transition';
         }
       });
-      renderAtlas();
+      loadAiWorldSuggestions();
     }
 
-    document.getElementById('atlas-filter').addEventListener('input', renderAtlas);
+    document.getElementById('refresh-atlas-btn').addEventListener('click', loadAiWorldSuggestions);
+    document.getElementById('atlas-filter').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        loadAiWorldSuggestions();
+      }
+    });
 
     function updatePricing() {
-      const origin = document.getElementById('cfg-origin').value.trim() || 'Nagpur';
+      const origin = document.getElementById('cfg-origin').value.trim();
       const dest = currentDestination;
       const days = parseInt(document.getElementById('cfg-days').value, 10);
       const nights = days - 1;
@@ -913,10 +816,10 @@
       document.getElementById('itin-days-heading').textContent = `${days}-Day`;
       document.getElementById('price-dest-heading').textContent = dest;
       document.getElementById('itin-dest-heading').textContent = dest;
-      document.getElementById('price-summary-meta').textContent = `${headCount} Traveler(s) • ${days} Days • ${cabin} • ${hotel}`;
+      document.getElementById('price-summary-meta').textContent = `${headCount} • ${days}D/${nights}N • ${cabin} • ${hotel}`;
 
       const seed = hashString(dest);
-      const isIndia = dest.toLowerCase().includes('india') || ['mumbai','delhi','goa','jaipur','manali','kashmir','kerala','udaipur','ladakh','nagpur'].some(c => dest.toLowerCase().includes(c));
+      const isIndia = dest.toLowerCase().includes('india');
 
       const baseAir = isIndia ? (5800 + (seed % 4200)) : (26000 + (seed % 34000));
       const cabinFactor = { 'Economy': 1, 'Premium Economy': 1.45, 'Business': 2.5, 'First': 3.8 }[cabin] || 1;
@@ -937,21 +840,20 @@
 
       const grandTotal = flightTotal + hotelTotal + addonsTotal;
       const perPerson = Math.round((grandTotal / headCount) / 100) * 100;
-
       const fmt = n => '₹' + n.toLocaleString('en-IN');
 
-      document.getElementById('flight-route-label').textContent = `${origin} ↔ ${dest.split(',')[0]}`;
-      document.getElementById('flight-spec-label').textContent = `${cabin} • ${headCount} Pax`;
+      document.getElementById('flight-route-label').textContent = `${origin} ↔ ${dest}`;
+      document.getElementById('flight-spec-label').textContent = `${cabin} • ${headCount}`;
       document.getElementById('price-flight').textContent = fmt(flightTotal);
 
-      document.getElementById('hotel-tier-label').textContent = `${hotel} Accommodation`;
-      document.getElementById('hotel-nights-label').textContent = `${nights} Nights • ${rooms} Room(s)`;
+      document.getElementById('hotel-tier-label').textContent = `${hotel}`;
+      document.getElementById('hotel-nights-label').textContent = `${nights}N • ${rooms}`;
       document.getElementById('price-hotel').textContent = fmt(hotelTotal);
 
-      document.getElementById('addons-list-label').textContent = activeAddons.length ? activeAddons.join(', ') : 'Room & Flight Only';
+      document.getElementById('addons-list-label').textContent = activeAddons.join(', ');
       document.getElementById('price-addons').textContent = fmt(addonsTotal);
 
-      document.getElementById('price-per-person').textContent = `${fmt(perPerson)} per person`;
+      document.getElementById('price-per-person').textContent = `${fmt(perPerson)}`;
       document.getElementById('price-total').textContent = fmt(grandTotal);
 
       latestPricingSummary = {
@@ -963,8 +865,8 @@
         cabin,
         hotel,
         grandTotalText: fmt(grandTotal),
-        perPersonText: `${fmt(perPerson)} per person`,
-        addonsText: activeAddons.length ? activeAddons.join(', ') : 'Room & Flight Only'
+        perPersonText: fmt(perPerson),
+        addonsText: activeAddons.join(', ')
       };
       updateWhatsAppLinks();
     }
@@ -975,7 +877,7 @@
     });
 
     document.getElementById('generate-itin-btn').addEventListener('click', () => {
-      triggerLiveItineraryGeneration(false);
+      runGeminiItinerary(false);
     });
 
     function selectDestination(dest, generateNow = false) {
@@ -983,7 +885,7 @@
       document.getElementById('destination-search').value = dest;
       updatePricing();
       if (generateNow) {
-        triggerLiveItineraryGeneration(true);
+        runGeminiItinerary(true);
       }
     }
 
@@ -1002,9 +904,8 @@
         .to('#preloader', { yPercent: -100, duration: 0.75, ease: 'power4.inOut', delay: 0.25 })
         .from('.hero-reveal', { y: 20, opacity: 0, duration: 0.65, stagger: 0.1, ease: 'power3.out' }, '-=0.3');
 
-      populateDatalist();
-      renderAtlas();
       updatePricing();
+      loadAiWorldSuggestions();
     });
   </script>
 </body>
