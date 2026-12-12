@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -106,7 +107,6 @@
 <script>
 (() => {
   'use strict';
-  // Groq Chat Completions API. Model availability can change; this model is listed in Groq's API docs.
   const GROQ_MODEL = 'openai/gpt-oss-20b';
   const AGENCY_WHATSAPP_NUMBER = '919370221910';
   let currentDestination = 'Tokyo, Japan';
@@ -141,42 +141,82 @@
     if (status >= 500) return `Groq's service had a problem (HTTP ${status}). Please try again shortly.`;
     return message;
   }
+
+  // FIXED: no response_format JSON mode; retry once if the model sends bad JSON.
   async function callGroqPrompt({prompt, temperature = 0.85}) {
     const key = getActiveGroqKey();
     if (!key) throw new Error('Paste your Groq API key in the Groq API key box above before generating.');
-    let response;
+
+    const requestOnce = async (retry = false) => {
+      let response;
+      try {
+        response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          mode: 'cors',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model: GROQ_MODEL,
+            messages: [
+              {
+                role: 'system',
+                content: 'You are a JSON-only API. Return exactly one valid JSON object. Do not use markdown fences, comments, or text before or after the JSON.'
+              },
+              {
+                role: 'user',
+                content: retry
+                  ? prompt + '\n\nIMPORTANT: Your previous reply could not be parsed. Return one complete, valid JSON object only. Use double quotes for all keys and string values. Do not leave trailing commas.'
+                  : prompt
+              }
+            ],
+            temperature: retry ? 0.2 : temperature,
+            max_completion_tokens: 8192
+          })
+        });
+      } catch (err) {
+        throw new Error('Could not reach Groq. Check your internet connection. Browser detail: ' + (err?.message || 'Network request failed'));
+      }
+
+      const responseText = await response.text();
+      let data;
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch (_) {
+        const preview = responseText.replace(/\s+/g, ' ').slice(0, 180);
+        throw new Error(`Groq did not return JSON (HTTP ${response.status}). Server response: ${preview || '[empty response]'}`);
+      }
+
+      if (!response.ok) throw new Error(friendlyGroqError(data, response.status));
+
+      const rawText = data?.choices?.[0]?.message?.content || '';
+      if (!rawText) throw new Error('Groq returned an empty answer. Please try again.');
+
+      return parseJsonFromModelText(rawText);
+    };
+
     try {
-      response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST', mode: 'cors',
-        headers: {'Content-Type':'application/json', 'Authorization':`Bearer ${key}`},
-        body: JSON.stringify({
-          model: GROQ_MODEL,
-          messages: [{role:'system', content:'Return only valid JSON. Do not use markdown fences or add commentary.'},{role:'user', content:prompt}],
-          temperature,
-          response_format: {type:'json_object'}
-        })
-      });
-    } catch (err) {
-      throw new Error('Could not reach Groq. Check your internet connection. Browser detail: ' + (err?.message || 'Network request failed'));
+      return await requestOnce(false);
+    } catch (firstError) {
+      const message = firstError?.message || '';
+      const isJsonError = /not valid JSON|Unexpected token|Expected property name|JSON at position|answer was not valid JSON/i.test(message);
+
+      if (!isJsonError) throw firstError;
+
+      try {
+        return await requestOnce(true);
+      } catch (retryError) {
+        throw new Error('Groq replied, but the JSON was still invalid after one retry. Please try again. Details: ' + (retryError?.message || 'Unknown error'));
+      }
     }
-    const responseText = await response.text();
-    let data;
-    try { data = responseText ? JSON.parse(responseText) : {}; }
-    catch (_) {
-      const preview = responseText.replace(/\s+/g, ' ').slice(0, 180);
-      throw new Error(`Groq did not return JSON (HTTP ${response.status}). Server response: ${preview || '[empty response]'}`);
-    }
-    if (!response.ok) throw new Error(friendlyGroqError(data, response.status));
-    const rawText = data?.choices?.[0]?.message?.content || '';
-    if (!rawText) throw new Error('Groq returned an empty answer. Please try again.');
-    try { return parseJsonFromModelText(rawText); }
-    catch (err) { throw new Error('Groq connected, but its reply was not valid JSON. Try again. Details: ' + err.message); }
   }
 
   async function askGroqForFullItinerary({dest, origin, days, nights, hotel, cabin, headCount, startDateStr, addonsText, runNonce}) {
     const prompt = `You are a travel planner for DREAMWORLDHOLIDAYS. Create a useful, realistic ${days}-day (${nights}-night) itinerary for ${JSON.stringify(dest)}, departing from and returning to ${JSON.stringify(origin)}. Request ID: ${runNonce}. Travelers: ${headCount}. Flight cabin: ${cabin}. Hotel: ${hotel}. Inclusions: ${addonsText}. Departure date: ${startDateStr || 'Flexible'}. Use real places, neighborhoods and sights in this destination. Do not invent places. Spread the activities sensibly across the days and avoid impossible travel times. Include 3 or 4 stops per day when suitable. Return ONLY valid JSON in this shape: {"headline":"Short trip title","editorialIntro":"A short destination-specific introduction","heroWikimediaQuery":"A clear Wikimedia Commons photo search phrase for this destination","days":[{"dayNumber":1,"dayBadge":"DAY 01","dayTitle":"Day title","notes":["Useful travel note"],"stops":[{"stopTitle":"Real place name","locationTag":"Area or district","timeOfDay":"Morning","description":"What to do here","wikimediaQuery":"Specific place name photography","photoCaption":"Short photo caption"}]}]}`;
     return callGroqPrompt({prompt, temperature:0.85});
   }
+
   async function askGroqForDestinationSuggestions(region, filterText) {
     const prompt = `Suggest 12 real travel destinations (countries and/or cities) for the region ${JSON.stringify(region)}${filterText ? ` related to ${JSON.stringify(filterText)}` : ''}. For each, write a distinct short blurb and 3 to 5 real places to visit. Return ONLY valid JSON: {"places":[{"destination":"City or Country","region":"Region","blurb":"Short description","subPlaces":["Place 1","Place 2","Place 3"]}]}`;
     const result = await callGroqPrompt({prompt, temperature:0.8});
@@ -186,19 +226,26 @@
   async function fetchWikimediaCommonsPhoto(query) {
     const cleanQuery = String(query || '').trim();
     if (!cleanQuery) return '';
+
     if (commonsCache.has(cleanQuery)) {
       const cached = commonsCache.get(cleanQuery);
       const next = cached.find(url => !usedPhotoUrlsGlobal.has(url));
-      if (next) { usedPhotoUrlsGlobal.add(next); return next; }
+      if (next) {
+        usedPhotoUrlsGlobal.add(next);
+        return next;
+      }
       if (cached[0]) return cached[0];
     }
-    // IMPORTANT: This is a real Wikimedia API URL, not a Markdown link.
+
     const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=${encodeURIComponent(cleanQuery + ' filetype:bitmap')}&prop=imageinfo&iiprop=url|mime&iiurlwidth=1200`;
+
     try {
       const res = await fetch(endpoint);
       if (!res.ok) return '';
+
       const data = await res.json();
       const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+
       const urls = pages.filter(page => {
         const title = (page.title || '').toLowerCase();
         const info = page.imageinfo?.[0];
@@ -208,6 +255,7 @@
         const unwanted = ['icon','logo','flag_','coat_of_arms','locator','map','svg'].some(word => title.includes(word));
         return Boolean(url) && goodMime && !unwanted;
       }).map(page => page.imageinfo[0].thumburl || page.imageinfo[0].url);
+
       commonsCache.set(cleanQuery, urls);
       const next = urls.find(url => !usedPhotoUrlsGlobal.has(url)) || urls[0] || '';
       if (next) usedPhotoUrlsGlobal.add(next);
@@ -221,6 +269,7 @@
   function buildWhatsAppBookingUrl() {
     const s = latestPricingSummary || {};
     const dayLines = latestDayPlans.map(day => `${day.dayBadge || `Day ${day.dayNumber}`}: ${day.dayTitle || ''}`);
+
     const message = [
       'DREAMWORLDHOLIDAYS Booking Inquiry',
       `Destination: ${s.dest || currentDestination}`,
@@ -229,11 +278,13 @@
       `Travelers: ${s.headCount || ''} | Cabin: ${s.cabin || ''} | Stay: ${s.hotel || ''}`,
       `Inclusions: ${s.addonsText || 'Not selected'}`,
       `Estimated Total: ${s.grandTotalText || 'To be confirmed'}`,
-      '', ...dayLines
+      '',
+      ...dayLines
     ].join('\n');
-    // IMPORTANT: Correct WhatsApp URL template.
+
     return `https://wa.me/${AGENCY_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   }
+
   function updateWhatsAppLinks() {
     const url = buildWhatsAppBookingUrl();
     $('itin-whatsapp-cta').href = url;
@@ -251,24 +302,30 @@
     const totalPax = adults + children * 0.7;
     const cabin = $('cfg-cabin').value;
     const hotel = $('cfg-hotel').value;
+
     const seed = [...dest].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7);
     const isIndia = /india/i.test(dest);
     const baseAir = isIndia ? 5800 + seed % 4200 : 26000 + seed % 34000;
     const cabinFactor = {'Economy':1,'Premium Economy':1.45,'Business':2.5,'First':3.8}[cabin] || 1;
     const flightTotal = Math.round(baseAir * cabinFactor * totalPax / 100) * 100;
+
     const baseNight = isIndia ? 4500 + seed % 3500 : 9500 + seed % 9000;
     const hotelFactor = {'3-Star':0.75,'4-Star':1.15,'5-Star':1.85,'Private Villa':2.8}[hotel] || 1.15;
     const rooms = Math.ceil(headCount / 2);
     const hotelTotal = Math.round(baseNight * hotelFactor * nights * rooms / 100) * 100;
+
     let addonsTotal = 0;
     const activeAddons = [];
+
     if ($('inc-transfers').checked) {addonsTotal += 4500 * rooms; activeAddons.push('Transfers');}
     if ($('inc-meals').checked) {addonsTotal += 2200 * nights * totalPax; activeAddons.push('Meals');}
     if ($('inc-tours').checked) {addonsTotal += 3800 * totalPax; activeAddons.push('Tours');}
     if ($('inc-visa').checked) {addonsTotal += (isIndia ? 800 : 6500) * headCount; activeAddons.push('Visa & Insurance');}
+
     addonsTotal = Math.round(addonsTotal / 100) * 100;
     const grandTotal = flightTotal + hotelTotal + addonsTotal;
     const perPerson = Math.round(grandTotal / headCount / 100) * 100;
+
     $('cfg-days-label').textContent = `${days} Days / ${nights} Nights`;
     $('itin-days-heading').textContent = `${days}-Day`;
     $('price-dest-heading').textContent = dest;
@@ -284,7 +341,14 @@
     $('price-addons').textContent = money(addonsTotal);
     $('price-per-person').textContent = `${money(perPerson)} per person (estimate)`;
     $('price-total').textContent = money(grandTotal);
-    latestPricingSummary = {origin,dest,days,nights,headCount,cabin,hotel,grandTotalText:money(grandTotal),perPersonText:money(perPerson),addonsText:activeAddons.join(', ')};
+
+    latestPricingSummary = {
+      origin,dest,days,nights,headCount,cabin,hotel,
+      grandTotalText:money(grandTotal),
+      perPersonText:money(perPerson),
+      addonsText:activeAddons.join(',')
+    };
+
     updateWhatsAppLinks();
   }
 
@@ -293,9 +357,11 @@
     $('itinerary-list').innerHTML = `<div class="card-surface rounded-3xl p-6 sm:p-8 space-y-4"><p class="text-sm font-semibold text-white">${escapeHtml(message)}</p><button type="button" id="retry-itinerary" class="bg-white text-black text-xs font-bold px-5 py-3 rounded-full">Try Again</button></div>`;
     $('retry-itinerary').addEventListener('click', () => runGroqItinerary(false));
   }
+
   async function runGroqItinerary(shouldScroll = false) {
     const seq = ++itinerarySeq;
     usedPhotoUrlsGlobal.clear();
+
     const container = $('itinerary-list');
     const status = $('itin-status');
     const button = $('generate-itin-btn');
@@ -307,58 +373,96 @@
     const children = Number($('cfg-children').value);
     const headCount = adults + children;
     const startDateStr = $('cfg-date').value;
+
     $('itin-days-heading').textContent = `${days}-Day`;
     $('itin-dest-heading').textContent = currentDestination;
+
     if (shouldScroll) $('itinerary').scrollIntoView({behavior:'smooth'});
+
     button.disabled = true;
     button.textContent = 'Generating...';
     status.textContent = `Creating your ${days}-day ${currentDestination} trip...`;
     container.innerHTML = '<div class="card-surface rounded-2xl p-6 text-sm text-zinc-300">Building your itinerary. This may take a little while while we find photos.</div>';
+
     try {
-      const ai = await askGroqForFullItinerary({dest:currentDestination,origin,days,nights:days-1,hotel,cabin,headCount,startDateStr,addonsText:latestPricingSummary?.addonsText || '',runNonce:`${Date.now()}-${seq}`});
+      const ai = await askGroqForFullItinerary({
+        dest:currentDestination,
+        origin,
+        days,
+        nights:days-1,
+        hotel,
+        cabin,
+        headCount,
+        startDateStr,
+        addonsText:latestPricingSummary?.addonsText || '',
+        runNonce:`${Date.now()}-${seq}`
+      });
+
       if (seq !== itinerarySeq) return;
       if (!Array.isArray(ai.days) || !ai.days.length) throw new Error('Groq returned an itinerary without any days. Please try again.');
+
       status.textContent = 'Finding destination photos...';
+
       const heroUrl = await fetchWikimediaCommonsPhoto(ai.heroWikimediaQuery || currentDestination);
       if (seq !== itinerarySeq) return;
+
       if (heroUrl) {
         $('hero-banner-img').src = heroUrl;
         $('hero-banner-img').onerror = () => {$('hero-banner-img').style.opacity = '0';};
         $('hero-banner-img').style.opacity = '.5';
       }
+
       const builtDays = [];
+
       for (const day of ai.days.slice(0, days)) {
         const stops = [];
+
         for (const stop of (Array.isArray(day.stops) ? day.stops : []).slice(0, 5)) {
           const photoUrl = await fetchWikimediaCommonsPhoto(stop.wikimediaQuery || `${stop.stopTitle || ''} ${currentDestination}`);
           stops.push({...stop,photoUrl});
         }
+
         builtDays.push({...day,stops});
       }
+
       if (seq !== itinerarySeq) return;
+
       latestDayPlans = builtDays;
       updateWhatsAppLinks();
+
       const intro = `<div class="card-surface rounded-3xl p-6 sm:p-8 space-y-3"><p class="eyebrow">YOUR TRIP OVERVIEW</p><h4 class="text-xl sm:text-2xl font-extrabold text-white">${escapeHtml(ai.headline || `${days} days in ${currentDestination}`)}</h4><p class="text-sm text-zinc-300 leading-relaxed">${escapeHtml(ai.editorialIntro || '')}</p></div>`;
+
       const dayCards = builtDays.map((day,index) => {
         const stops = (day.stops || []).map(stop => {
           const title = stop.stopTitle || 'Destination stop';
+
           const imageMarkup = stop.photoUrl
-            ? `<img src="${escapeHtml(stop.photoUrl)}" alt="${escapeHtml(stop.photoCaption || title)}" class="img-zoom w-full h-full object-cover" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.innerHTML='<div class=\'photo-placeholder w-full h-full\'>Photo could not load</div>'">`
+            ? `<img src="${escapeHtml(stop.photoUrl)}" alt="${escapeHtml(stop.photoCaption || title)}" class="img-zoom w-full h-full object-cover" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.innerHTML='<div class=\\'photo-placeholder w-full h-full\\'>Photo could not load</div>'">`
             : `<div class="photo-placeholder w-full h-full">No photo found for<br>${escapeHtml(stop.wikimediaQuery || title)}</div>`;
+
           return `<article class="group rounded-2xl overflow-hidden bg-zinc-900/90 border border-white/10 flex flex-col"><div class="relative h-52 w-full overflow-hidden bg-zinc-950">${imageMarkup}<span class="absolute top-3 left-3 bg-black/75 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border border-white/10">${escapeHtml(stop.timeOfDay || 'Explore')}</span></div><div class="p-4 flex-1 flex flex-col justify-between gap-3"><div><p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">${escapeHtml(stop.locationTag || currentDestination)}</p><h5 class="text-sm font-bold text-white leading-snug mt-1">${escapeHtml(title)}</h5><p class="text-xs text-zinc-400 mt-2 leading-relaxed">${escapeHtml(stop.description || '')}</p></div><p class="text-[11px] text-zinc-300 border-t border-white/10 pt-3">${escapeHtml(stop.photoCaption || '')}</p></div></article>`;
         }).join('');
+
         const columns = (day.stops || []).length === 1 ? 'grid-cols-1 max-w-md' : 'grid-cols-1 sm:grid-cols-2';
+
         return `<section class="card-surface rounded-3xl p-6 sm:p-8 space-y-6"><div class="pb-4 border-b border-white/10"><span class="text-[10px] font-bold uppercase tracking-[.22em] text-zinc-400">${escapeHtml(day.dayBadge || `DAY ${String(index+1).padStart(2,'0')}`)}</span><h4 class="text-xl sm:text-2xl font-extrabold text-white mt-1">${escapeHtml(day.dayTitle || `Day ${index+1}`)}</h4></div>${day.notes?.length ? `<ul class="space-y-2 text-xs sm:text-sm text-zinc-300">${day.notes.map(note=>`<li class="flex items-start gap-2.5"><span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-white shrink-0"></span><span>${escapeHtml(note)}</span></li>`).join('')}</ul>` : ''}${stops ? `<div class="grid ${columns} gap-4">${stops}</div>` : ''}</section>`;
       }).join('');
+
       container.innerHTML = intro + dayCards;
       status.textContent = `${ai.headline || 'Your itinerary'} · ${currentDestination}`;
-      if (window.gsap) gsap.fromTo('#itinerary-list > *',{opacity:0,y:18},{opacity:1,y:0,duration:.5,stagger:.08,ease:'power2.out'});
+
+      if (window.gsap) {
+        gsap.fromTo('#itinerary-list > *',{opacity:0,y:18},{opacity:1,y:0,duration:.5,stagger:.08,ease:'power2.out'});
+      }
     } catch (error) {
       if (seq !== itinerarySeq) return;
       console.error(error);
       showItineraryError(error.message || 'Something went wrong. Please try again.');
     } finally {
-      if (seq === itinerarySeq) {button.disabled = false;button.textContent = 'Generate Itinerary';}
+      if (seq === itinerarySeq) {
+        button.disabled = false;
+        button.textContent = 'Generate Itinerary';
+      }
     }
   }
 
@@ -366,14 +470,23 @@
     const grid = $('world-atlas-grid');
     const countLabel = $('atlas-count-label');
     const filterVal = $('atlas-filter').value.trim();
+
     countLabel.textContent = `Loading ${activeRegion} destinations...`;
     grid.innerHTML = '<div class="card-surface rounded-2xl p-5 text-xs text-zinc-400">Asking Groq for destination ideas...</div>';
+
     try {
       const places = await askGroqForDestinationSuggestions(activeRegion,filterVal);
       countLabel.textContent = `${places.length} destinations · ${activeRegion}`;
+
       $('world-places-datalist').innerHTML = places.map(place=>`<option value="${escapeHtml(place.destination)}"></option>`).join('');
-      if (!places.length) {grid.innerHTML='<p class="text-sm text-zinc-400">No places came back. Try another search.</p>';return;}
+
+      if (!places.length) {
+        grid.innerHTML='<p class="text-sm text-zinc-400">No places came back. Try another search.</p>';
+        return;
+      }
+
       grid.innerHTML = places.map((item,index)=>`<article class="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4"><div class="space-y-2"><div class="flex items-start justify-between gap-3"><button type="button" data-destination="${escapeHtml(item.destination)}" class="place-select text-base font-bold text-white hover:underline text-left">${escapeHtml(item.destination)}</button><span class="text-[9px] font-semibold uppercase tracking-wider text-zinc-400 px-2 py-1 rounded-full bg-zinc-900 border border-white/10">${escapeHtml(item.region || activeRegion)}</span></div><p class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(item.blurb || '')}</p></div><div class="flex flex-wrap gap-1.5">${(item.subPlaces || []).map(sub=>`<button type="button" data-destination="${escapeHtml(`${sub}, ${item.destination}`)}" class="place-select text-[11px] px-3 py-2 rounded-full bg-zinc-900 text-zinc-300 hover:bg-white hover:text-black transition">${escapeHtml(sub)}</button>`).join('')}</div></article>`).join('');
+
       grid.querySelectorAll('.place-select').forEach(button=>button.addEventListener('click',()=>selectDestination(button.dataset.destination,true)));
     } catch (error) {
       console.error(error);
@@ -381,35 +494,57 @@
       grid.innerHTML = `<div class="card-surface rounded-2xl p-5 text-sm text-zinc-300">${escapeHtml(error.message)}</div>`;
     }
   }
+
   function filterRegion(region) {
     activeRegion = region;
+
     document.querySelectorAll('.region-btn').forEach(button=>{
       const active = button.dataset.region === region;
       button.className = `region-btn ${active?'pill-active':'pill-inactive'} px-4 py-2 rounded-full text-xs font-semibold`;
     });
+
     loadAiWorldSuggestions();
   }
+
   function selectDestination(destination,generateNow=false) {
     currentDestination = destination;
     $('destination-search').value = destination;
     updatePricing();
+
     if (generateNow) runGroqItinerary(true);
     else $('top').scrollIntoView({behavior:'smooth'});
   }
 
   $('refresh-atlas-btn').addEventListener('click',loadAiWorldSuggestions);
-  $('atlas-filter').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loadAiWorldSuggestions();}});
-  $('region-tabs').addEventListener('click',event=>{const button=event.target.closest('[data-region]');if(button)filterRegion(button.dataset.region);});
+  $('atlas-filter').addEventListener('keydown',event=>{
+    if(event.key==='Enter'){
+      event.preventDefault();
+      loadAiWorldSuggestions();
+    }
+  });
+  $('region-tabs').addEventListener('click',event=>{
+    const button=event.target.closest('[data-region]');
+    if(button)filterRegion(button.dataset.region);
+  });
   $('generate-itin-btn').addEventListener('click',()=>runGroqItinerary(false));
-  $('global-search-form').addEventListener('submit',event=>{event.preventDefault();const value=$('destination-search').value.trim();if(value)selectDestination(value,true);});
+  $('global-search-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const value=$('destination-search').value.trim();
+    if(value)selectDestination(value,true);
+  });
+
   ['cfg-origin','cfg-date','cfg-days','cfg-adults','cfg-children','cfg-cabin','cfg-hotel','inc-transfers','inc-meals','inc-tours','inc-visa'].forEach(id=>{
     $(id).addEventListener('input',updatePricing);
     $(id).addEventListener('change',updatePricing);
   });
-  $('cfg-groq-key').addEventListener('change',()=>{$('itin-status').textContent='API key entered. You can now generate an itinerary.';});
+
+  $('cfg-groq-key').addEventListener('change',()=>{
+    $('itin-status').textContent='API key entered. You can now generate an itinerary.';
+  });
 
   function startPage() {
     updatePricing();
+
     if (window.gsap) {
       gsap.timeline()
         .to('#pre-tag',{opacity:1,y:-4,duration:.45})
@@ -420,12 +555,19 @@
       $('preloader').style.display='none';
       document.querySelectorAll('.hero-reveal').forEach(el=>el.style.opacity='1');
     }
-    // Load destination cards only when a key is present, so the page itself opens without an API error.
-    if (getActiveGroqKey()) loadAiWorldSuggestions();
-    else $('atlas-count-label').textContent='Paste your Groq API key above to load AI destination ideas.';
+
+    if (getActiveGroqKey()) {
+      loadAiWorldSuggestions();
+    } else {
+      $('atlas-count-label').textContent='Paste your Groq API key above to load AI destination ideas.';
+    }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',startPage);
-  else startPage();
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded',startPage);
+  } else {
+    startPage();
+  }
 })();
 </script>
 </body>
