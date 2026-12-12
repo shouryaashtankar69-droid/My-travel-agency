@@ -61,7 +61,6 @@
     input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(1);
     }
-    /* Custom Range Slider - Monochrome Apple/Nike style */
     input[type="range"] {
       -webkit-appearance: none;
       background: #27272a;
@@ -88,7 +87,7 @@
     </div>
   </div>
 
-  <!-- Apple/Nike Minimalist Sticky Navigation -->
+  <!-- Sticky Navigation -->
   <nav class="fixed top-0 w-full z-50 glass-nav">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 h-14 flex items-center justify-between">
       <a href="#" class="text-sm sm:text-base font-extrabold tracking-tight text-white uppercase">
@@ -97,7 +96,7 @@
       <div class="hidden md:flex items-center space-x-8 text-xs font-medium text-zinc-400">
         <a href="#studio" class="hover:text-white transition">Trip Configurator</a>
         <a href="#prices" class="hover:text-white transition">Live Prices</a>
-        <a href="#itinerary" class="hover:text-white transition">10-Stop Visual Itinerary</a>
+        <a href="#itinerary" class="hover:text-white transition">Day-by-Day Itinerary</a>
         <a href="#atlas" class="hover:text-white transition">All Countries & Cities</a>
       </div>
       <a href="#atlas" class="bg-white text-black hover:bg-zinc-200 text-xs font-semibold px-4 py-1.5 rounded-full transition">
@@ -120,10 +119,9 @@
           Design Your World.
         </h2>
         <p class="hero-reveal text-zinc-300 text-sm sm:text-lg max-w-xl mb-6 font-normal">
-          Select any country or city on Earth. Customize every detail, inspect real-time INR pricing, and explore a 10-photo aligned day-by-day itinerary.
+          Select any country or city on Earth. Customize your exact days, inspect real-time INR pricing, and view a day-by-day sightseeing schedule with photos right inside each day.
         </p>
 
-        <!-- Instant World Search Input -->
         <form id="global-search-form" class="hero-reveal flex flex-col sm:flex-row gap-2 max-w-xl">
           <input
             type="text"
@@ -143,7 +141,7 @@
     </div>
   </header>
 
-  <!-- Full Customization Studio (Apple/Nike Product Configurator Style) -->
+  <!-- Configurator -->
   <section id="studio" class="py-10 px-4 sm:px-8 max-w-7xl mx-auto">
     <div class="mb-6">
       <p class="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">01 / CONFIGURE</p>
@@ -155,7 +153,7 @@
       <div class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1.5">Departure City</label>
-          <input type="text" id="cfg-origin" value="Mumbai" class="w-full bg-zinc-900 text-white px-3.5 py-2.5 rounded-xl border border-white/10 focus:border-white focus:outline-none text-sm" />
+          <input type="text" id="cfg-origin" value="Nagpur" class="w-full bg-zinc-900 text-white px-3.5 py-2.5 rounded-xl border border-white/10 focus:border-white focus:outline-none text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-zinc-400 uppercase mb-1.5">Departure Date</label>
@@ -170,7 +168,7 @@
             <span class="text-zinc-400 uppercase">Trip Duration</span>
             <span id="cfg-days-label" class="text-white font-bold">5 Days / 4 Nights</span>
           </div>
-          <input type="range" id="cfg-days" min="3" max="14" value="5" class="w-full" />
+          <input type="range" id="cfg-days" min="2" max="14" value="5" class="w-full" />
         </div>
         <div class="grid grid-cols-2 gap-3 pt-1">
           <div>
@@ -240,7 +238,7 @@
     </div>
   </section>
 
-  <!-- Live Transparent Price Breakdown (No Popup Forms - Pure Prices) -->
+  <!-- Live Price Breakdown -->
   <section id="prices" class="py-10 px-4 sm:px-8 max-w-7xl mx-auto">
     <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
       <div>
@@ -249,15 +247,15 @@
           Transparent Rates: <span id="price-dest-heading" class="text-zinc-300">Tokyo, Japan</span>
         </h3>
       </div>
-      <p id="price-summary-meta" class="text-xs text-zinc-400">2 Adults • 5 Days • Economy • 4-Star</p>
+      <p id="price-summary-meta" class="text-xs text-zinc-400">2 Travelers • 5 Days • Economy • 4-Star</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
       <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Round-Trip Flights</span>
-          <p id="flight-route-label" class="text-sm font-semibold text-white mt-1">Mumbai ↔ Tokyo</p>
-          <p id="flight-spec-label" class="text-xs text-zinc-400 mt-1">Economy • Direct / 1-Stop</p>
+          <p id="flight-route-label" class="text-sm font-semibold text-white mt-1">Nagpur ↔ Tokyo</p>
+          <p id="flight-spec-label" class="text-xs text-zinc-400 mt-1">Economy • 2 Pax</p>
         </div>
         <div class="mt-6 pt-4 border-t border-white/10">
           <span class="text-[11px] text-zinc-500 block">Total Flight Fare</span>
@@ -269,7 +267,7 @@
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Accommodation</span>
           <p id="hotel-tier-label" class="text-sm font-semibold text-white mt-1">4-Star Luxury Stay</p>
-          <p id="hotel-nights-label" class="text-xs text-zinc-400 mt-1">4 Nights • Central District</p>
+          <p id="hotel-nights-label" class="text-xs text-zinc-400 mt-1">4 Nights • 1 Room(s)</p>
         </div>
         <div class="mt-6 pt-4 border-t border-white/10">
           <span class="text-[11px] text-zinc-500 block">Total Hotel Stay</span>
@@ -293,7 +291,7 @@
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">All-Inclusive Package</span>
           <p class="text-sm font-bold text-black mt-1">Complete Custom Trip</p>
-          <p id="price-per-person" class="text-xs text-zinc-600 mt-1">₹82,550 per traveler</p>
+          <p id="price-per-person" class="text-xs text-zinc-600 mt-1">₹82,550 per person</p>
         </div>
         <div class="mt-6 pt-4 border-t border-black/10">
           <span class="text-[11px] text-zinc-500 font-semibold block">Grand Total (INR)</span>
@@ -303,24 +301,24 @@
     </div>
   </section>
 
-  <!-- 10-Photo Aligned Visual Itinerary -->
+  <!-- Day-by-Day Itinerary with Embedded Sightseeing Photos -->
   <section id="itinerary" class="py-12 px-4 sm:px-8 max-w-7xl mx-auto">
     <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">03 / VISUAL ITINERARY</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">03 / DAY-BY-DAY SCHEDULE</p>
         <h3 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">
-          10-Stop Curated Itinerary: <span id="itin-dest-heading" class="text-zinc-300">Tokyo, Japan</span>
+          <span id="itin-days-heading">5-Day</span> Schedule: <span id="itin-dest-heading" class="text-zinc-300">Tokyo, Japan</span>
         </h3>
       </div>
-      <p id="itin-status" class="text-xs text-zinc-400">10 distinct destination visuals aligned with every stop</p>
+      <p id="itin-status" class="text-xs text-zinc-400">Arrival, hotel check-in, daily sightseeing & return to Nagpur</p>
     </div>
 
     <div id="itinerary-list" class="space-y-6">
-      <!-- 10 Aligned Itinerary Cards with 10 Distinct Images injected via JS -->
+      <!-- Day cards with embedded sightseeing photos injected via JS -->
     </div>
   </section>
 
-  <!-- All Countries & Cities Directory (195+ Countries & Global Cities) -->
+  <!-- All Countries & Cities Directory -->
   <section id="atlas" class="py-14 px-4 sm:px-8 max-w-7xl mx-auto border-t border-white/10">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
       <div>
@@ -335,7 +333,6 @@
       />
     </div>
 
-    <!-- Region Filter Pills -->
     <div class="flex flex-wrap gap-2 mb-6" id="region-tabs">
       <button type="button" onclick="filterRegion('All')" class="region-btn pill-active px-4 py-1.5 rounded-full text-xs font-semibold transition">All Regions</button>
       <button type="button" onclick="filterRegion('Asia')" class="region-btn pill-inactive px-4 py-1.5 rounded-full text-xs font-semibold transition">Asia</button>
@@ -346,10 +343,7 @@
       <button type="button" onclick="filterRegion('Oceania')" class="region-btn pill-inactive px-4 py-1.5 rounded-full text-xs font-semibold transition">Oceania</button>
     </div>
 
-    <!-- Countries & Cities Grid -->
-    <div id="world-atlas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[680px] overflow-y-auto pr-1">
-      <!-- Populated with comprehensive world countries & cities -->
-    </div>
+    <div id="world-atlas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[680px] overflow-y-auto pr-1"></div>
   </section>
 
   <!-- Minimalist Footer -->
@@ -363,11 +357,10 @@
     const UNSPLASH_ACCESS_KEY = 'UvabKaCOMgTe4-kaXkCB-ZoDLtAMfOZ6i2AK_qsvNI0';
     let currentDestination = 'Tokyo, Japan';
     let activeRegion = 'All';
+    let cachedPhotosForDest = { dest: '', photos: [] };
 
-    // Comprehensive Global Database of World Countries & Major Cities across all continents
     const WORLD_ATLAS = [
-      // ASIA
-      { country: "India", region: "Asia", cities: ["Mumbai", "New Delhi", "Goa", "Jaipur", "Udaipur", "Manali", "Leh Ladakh", "Srinagar Kashmir", "Munnar Kerala", "Varanasi", "Agra", "Bengaluru", "Rishikesh", "Andaman Islands"] },
+      { country: "India", region: "Asia", cities: ["Mumbai", "New Delhi", "Goa", "Jaipur", "Udaipur", "Manali", "Leh Ladakh", "Srinagar Kashmir", "Munnar Kerala", "Varanasi", "Agra", "Bengaluru", "Rishikesh", "Andaman Islands", "Nagpur"] },
       { country: "Japan", region: "Asia", cities: ["Tokyo", "Kyoto", "Osaka", "Hiroshima", "Sapporo", "Nara", "Hakone", "Fukuoka", "Okinawa"] },
       { country: "Thailand", region: "Asia", cities: ["Bangkok", "Phuket", "Krabi", "Chiang Mai", "Koh Samui", "Pattaya", "Ayutthaya"] },
       { country: "Indonesia", region: "Asia", cities: ["Bali", "Ubud", "Jakarta", "Lombok", "Yogyakarta", "Komodo", "Nusa Penida"] },
@@ -394,8 +387,6 @@
       { country: "Myanmar", region: "Asia", cities: ["Yangon", "Bagan", "Mandalay"] },
       { country: "Brunei", region: "Asia", cities: ["Bandar Seri Begawan"] },
       { country: "Timor-Leste", region: "Asia", cities: ["Dili"] },
-
-      // EUROPE
       { country: "Switzerland", region: "Europe", cities: ["Zurich", "Interlaken", "Lucerne", "Geneva", "Zermatt", "St. Moritz", "Bern", "Grindelwald"] },
       { country: "France", region: "Europe", cities: ["Paris", "Nice", "Lyon", "Marseille", "Bordeaux", "Cannes", "Chamonix", "Strasbourg"] },
       { country: "Italy", region: "Europe", cities: ["Rome", "Venice", "Florence", "Milan", "Amalfi Coast", "Naples", "Lake Como", "Sicily", "Pisa"] },
@@ -439,8 +430,6 @@
       { country: "San Marino", region: "Europe", cities: ["San Marino City"] },
       { country: "Vatican City", region: "Europe", cities: ["Vatican City"] },
       { country: "Ukraine", region: "Europe", cities: ["Kyiv", "Lviv"] },
-
-      // MIDDLE EAST
       { country: "United Arab Emirates", region: "Middle East", cities: ["Dubai", "Abu Dhabi", "Sharjah", "Ras Al Khaimah", "Fujairah"] },
       { country: "Saudi Arabia", region: "Middle East", cities: ["Riyadh", "Jeddah", "AlUla", "Mecca", "Medina", "Neom"] },
       { country: "Qatar", region: "Middle East", cities: ["Doha", "Lusail", "Al Wakrah"] },
@@ -451,8 +440,6 @@
       { country: "Israel", region: "Middle East", cities: ["Jerusalem", "Tel Aviv", "Haifa"] },
       { country: "Lebanon", region: "Middle East", cities: ["Beirut", "Byblos", "Baalbek"] },
       { country: "Iran", region: "Middle East", cities: ["Tehran", "Isfahan", "Shiraz"] },
-
-      // AMERICAS
       { country: "United States", region: "Americas", cities: ["New York City", "Los Angeles", "Las Vegas", "Miami", "San Francisco", "Chicago", "Orlando", "Hawaii Honolulu", "Seattle", "Grand Canyon"] },
       { country: "Canada", region: "Americas", cities: ["Toronto", "Vancouver", "Banff", "Montreal", "Quebec City", "Niagara Falls", "Calgary"] },
       { country: "Brazil", region: "Americas", cities: ["Rio de Janeiro", "Sao Paulo", "Iguazu Falls", "Salvador", "Manaus Amazon"] },
@@ -475,8 +462,6 @@
       { country: "Trinidad & Tobago", region: "Americas", cities: ["Port of Spain"] },
       { country: "Guatemala", region: "Americas", cities: ["Antigua Guatemala", "Tikal"] },
       { country: "Belize", region: "Americas", cities: ["Ambergris Caye", "Belize City"] },
-
-      // AFRICA
       { country: "Egypt", region: "Africa", cities: ["Cairo", "Giza Pyramids", "Luxor", "Aswan", "Sharm El Sheikh", "Hurghada"] },
       { country: "South Africa", region: "Africa", cities: ["Cape Town", "Johannesburg", "Kruger National Park", "Durban", "Garden Route"] },
       { country: "Morocco", region: "Africa", cities: ["Marrakech", "Casablanca", "Fes", "Chefchaouen", "Sahara Merzouga"] },
@@ -495,8 +480,6 @@
       { country: "Ghana", region: "Africa", cities: ["Accra", "Cape Coast"] },
       { country: "Nigeria", region: "Africa", cities: ["Lagos", "Abuja"] },
       { country: "Madagascar", region: "Africa", cities: ["Antananarivo", "Nosy Be", "Avenue of the Baobabs"] },
-
-      // OCEANIA
       { country: "Australia", region: "Oceania", cities: ["Sydney", "Melbourne", "Gold Coast", "Brisbane", "Perth", "Cairns Great Barrier Reef", "Adelaide"] },
       { country: "New Zealand", region: "Oceania", cities: ["Queenstown", "Auckland", "Rotorua", "Milford Sound", "Wellington", "Christchurch"] },
       { country: "Fiji", region: "Oceania", cities: ["Nadi", "Denarau Island", "Mamanuca Islands"] },
@@ -507,12 +490,25 @@
       { country: "Palau", region: "Oceania", cities: ["Koror", "Rock Islands"] }
     ];
 
-    // Set default date 10 days ahead
+    const FALLBACK_PHOTOS = [
+      "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=80"
+    ];
+
     const d = new Date();
     d.setDate(d.getDate() + 10);
     document.getElementById('cfg-date').value = d.toISOString().split('T')[0];
 
-    // Populate Datalist for instant autocomplete of every country & city
     function populateDatalist() {
       const dl = document.getElementById('world-places-datalist');
       let optionsHTML = '';
@@ -525,7 +521,6 @@
       dl.innerHTML = optionsHTML;
     }
 
-    // Render All Countries & Cities Directory
     function renderAtlas() {
       const grid = document.getElementById('world-atlas-grid');
       const query = document.getElementById('atlas-filter').value.trim().toLowerCase();
@@ -580,9 +575,215 @@
 
     document.getElementById('atlas-filter').addEventListener('input', renderAtlas);
 
-    // Real-Time Price Calculation Engine
+    function formatDateOffset(baseDateStr, offsetDays) {
+      const base = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
+      base.setDate(base.getDate() + offsetDays);
+      return base.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    }
+
+    function buildSightseeingPool(cityShort) {
+      return [
+        { name: `${cityShort} Historic Old Town & Landmark Square`, slot: "Morning", note: "Walk the signature heritage streets and iconic main landmark." },
+        { name: `${cityShort} Skyline Observatory & Central District`, slot: "Late Morning", note: "Panoramic city views and central avenues." },
+        { name: `${cityShort} Traditional Market & Local Food Street`, slot: "Afternoon", note: "Local specialties, markets, and afternoon cafe stop." },
+        { name: `${cityShort} Scenic Gardens, Waterfront or Viewpoint`, slot: "Late Afternoon", note: "Open-air scenery, promenades, or nature overlook." },
+        { name: `${cityShort} Cultural Museum, Temple or Gallery`, slot: "Morning", note: "Indoor cultural and architectural highlight." },
+        { name: `${cityShort} Sunset Promenade & Evening District`, slot: "Evening", note: "Golden-hour viewpoints and evening dining area." },
+        { name: `${cityShort} Day-Trip Lookouts & Artisan Quarter`, slot: "Full Day", note: "Nearby scenic spots, crafts, and relaxed exploration." },
+        { name: `${cityShort} Riverfront / Harbor & Night Lights`, slot: "Evening", note: "Evening stroll along the water or lit-up city streets." }
+      ];
+    }
+
+    function buildDayPlans(days, origin, dest, hotel, startDateStr) {
+      const cityShort = dest.split(',')[0].trim();
+      const nights = Math.max(1, days - 1);
+      const pool = buildSightseeingPool(cityShort);
+      const plans = [];
+
+      let poolIdx = 0;
+
+      for (let dayNum = 1; dayNum <= days; dayNum++) {
+        const dateLabel = formatDateOffset(startDateStr, dayNum - 1);
+
+        if (dayNum === 1) {
+          const spot1 = pool[poolIdx++ % pool.length];
+          const spot2 = pool[poolIdx++ % pool.length];
+          plans.push({
+            day: dayNum,
+            dateLabel,
+            phase: "ARRIVAL & CHECK-IN",
+            title: `Day ${dayNum} • Depart ${origin} → Arrive ${cityShort} & Hotel Check-In`,
+            timeline: [
+              `Depart ${origin} and arrive in ${cityShort}; transfer to your ${hotel} stay.`,
+              `Hotel check-in & freshen up (Night 1 of ${nights}).`,
+              `Afternoon/evening sightseeing: ${spot1.name} followed by ${spot2.name}.`
+            ],
+            sightseeing: [spot1, spot2]
+          });
+        } else if (dayNum === days) {
+          const morningSpot = pool[poolIdx++ % pool.length];
+          plans.push({
+            day: dayNum,
+            dateLabel,
+            phase: "CHECK-OUT & RETURN TO NAGPUR",
+            title: `Day ${dayNum} • Hotel Check-Out & Return to ${origin}`,
+            timeline: [
+              `Morning breakfast and quick stop at ${morningSpot.name} (time permitting).`,
+              `Hotel check-out and transfer to airport/station.`,
+              `Depart ${cityShort} for your return journey to ${origin}.`
+            ],
+            sightseeing: [morningSpot]
+          });
+        } else {
+          const spotA = pool[poolIdx++ % pool.length];
+          const spotB = pool[poolIdx++ % pool.length];
+          const nightIndex = Math.min(dayNum, nights);
+          plans.push({
+            day: dayNum,
+            dateLabel,
+            phase: `SIGHTSEEING • NIGHT ${nightIndex} OF ${nights} AT HOTEL`,
+            title: `Day ${dayNum} • ${cityShort} Sightseeing (${spotA.name.split(' & ')[0]} & ${spotB.name.split(' & ')[0]})`,
+            timeline: [
+              `Breakfast at your ${hotel} hotel.`,
+              `Morning & afternoon sightseeing: ${spotA.name}.`,
+              `Late afternoon & evening sightseeing: ${spotB.name}, then back to hotel.`
+            ],
+            sightseeing: [spotA, spotB]
+          });
+        }
+      }
+
+      return plans;
+    }
+
+    function renderDayCards(photos) {
+      const container = document.getElementById('itinerary-list');
+      const days = parseInt(document.getElementById('cfg-days').value, 10);
+      const origin = document.getElementById('cfg-origin').value.trim() || 'Nagpur';
+      const hotel = document.getElementById('cfg-hotel').value;
+      const startDateStr = document.getElementById('cfg-date').value;
+
+      document.getElementById('itin-days-heading').textContent = `${days}-Day`;
+      document.getElementById('itin-dest-heading').textContent = currentDestination;
+
+      const dayPlans = buildDayPlans(days, origin, currentDestination, hotel, startDateStr);
+      let photoCursor = 0;
+
+      container.innerHTML = dayPlans.map((plan) => {
+        const stopCardsHTML = plan.sightseeing.map((spot) => {
+          const p = photos[photoCursor % photos.length];
+          photoCursor += 1;
+          const imgUrl = typeof p === 'string' ? p : p.url;
+          const credit = typeof p === 'string' ? 'Destination Sight' : p.credit;
+
+          return `
+            <div class="group rounded-2xl overflow-hidden bg-zinc-900/90 border border-white/10 flex flex-col">
+              <div class="relative h-44 w-full overflow-hidden bg-zinc-950">
+                <img src="${imgUrl}" alt="${spot.name}" class="img-zoom w-full h-full object-cover" loading="lazy" />
+                <span class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-white/10">
+                  ${spot.slot}
+                </span>
+                <span class="absolute bottom-2.5 right-2.5 bg-black/70 text-zinc-300 text-[10px] px-2 py-0.5 rounded-full">
+                  ${credit}
+                </span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between">
+                <div>
+                  <h5 class="text-sm font-bold text-white leading-snug">${spot.name}</h5>
+                  <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${spot.note}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const gridCols = plan.sightseeing.length === 1 ? 'grid-cols-1 max-w-md' : 'grid-cols-1 sm:grid-cols-2';
+
+        return `
+          <div class="card-surface rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-400">
+                  DAY ${plan.day} • ${plan.dateLabel} • ${plan.phase}
+                </span>
+                <h4 class="text-xl sm:text-2xl font-extrabold text-white mt-1">${plan.title}</h4>
+              </div>
+              <span class="text-xs font-semibold text-zinc-300 bg-zinc-900 px-3.5 py-1.5 rounded-full border border-white/10 self-start sm:self-auto">
+                Day ${plan.day} of ${days}
+              </span>
+            </div>
+
+            <ul class="space-y-2 text-xs sm:text-sm text-zinc-300">
+              ${plan.timeline.map(line => `
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-white shrink-0"></span>
+                  <span>${line}</span>
+                </li>
+              `).join('')}
+            </ul>
+
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-500 mb-3">
+                Day ${plan.day} Sightseeing & Photos
+              </p>
+              <div class="grid ${gridCols} gap-4">
+                ${stopCardsHTML}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('itin-status').textContent =
+        `${days}-Day schedule: ${origin} → ${currentDestination.split(',')[0]} → ${origin} with embedded sightseeing photos`;
+    }
+
+    async function loadDayItinerary(dest, forceFetch = false) {
+      const cityShort = dest.split(',')[0].trim();
+      const status = document.getElementById('itin-status');
+
+      if (!forceFetch && cachedPhotosForDest.dest === dest && cachedPhotosForDest.photos.length > 0) {
+        renderDayCards(cachedPhotosForDest.photos);
+        return;
+      }
+
+      status.textContent = `Loading sightseeing photos for ${dest}...`;
+
+      try {
+        const res = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(cityShort + ' travel landmark sightseeing')}&per_page=18&orientation=landscape&client_id=${UNSPLASH_ACCESS_KEY}`);
+        const data = await res.json();
+
+        const seenIds = new Set();
+        const distinct = [];
+        if (data.results) {
+          for (const p of data.results) {
+            if (!seenIds.has(p.id)) {
+              seenIds.add(p.id);
+              distinct.push({ url: p.urls.regular, credit: p.user.name });
+            }
+          }
+        }
+
+        if (distinct.length > 0) {
+          document.getElementById('hero-banner-img').src = distinct[0].url;
+        }
+
+        const combined = distinct.length >= 6
+          ? distinct
+          : [...distinct, ...FALLBACK_PHOTOS.map((u, i) => ({ url: u, credit: `Sight ${i + 1}` }))];
+
+        cachedPhotosForDest = { dest, photos: combined };
+        renderDayCards(combined);
+      } catch (err) {
+        const fallbackObjs = FALLBACK_PHOTOS.map((u, i) => ({ url: u, credit: `Sight ${i + 1}` }));
+        cachedPhotosForDest = { dest, photos: fallbackObjs };
+        renderDayCards(fallbackObjs);
+        status.textContent = 'Showing fallback sightseeing photos (network unavailable).';
+      }
+    }
+
     function updatePricing() {
-      const origin = document.getElementById('cfg-origin').value.trim() || 'Mumbai';
+      const origin = document.getElementById('cfg-origin').value.trim() || 'Nagpur';
       const dest = currentDestination;
       const days = parseInt(document.getElementById('cfg-days').value, 10);
       const nights = days - 1;
@@ -603,10 +804,9 @@
       document.getElementById('price-dest-heading').textContent = dest;
       document.getElementById('price-summary-meta').textContent = `${headCount} Traveler(s) • ${days} Days • ${cabin} • ${hotel}`;
 
-      // Deterministic regional distance seed
       let seed = 0;
       for (let i = 0; i < dest.length; i++) seed += dest.charCodeAt(i) * (i + 3);
-      const isIndia = dest.toLowerCase().includes('india') || ['mumbai','delhi','goa','jaipur','manali','kashmir','kerala','udaipur','ladakh'].some(c => dest.toLowerCase().includes(c));
+      const isIndia = dest.toLowerCase().includes('india') || ['mumbai','delhi','goa','jaipur','manali','kashmir','kerala','udaipur','ladakh','nagpur'].some(c => dest.toLowerCase().includes(c));
 
       const baseAir = isIndia ? (5800 + (seed % 4200)) : (26000 + (seed % 34000));
       const cabinFactor = { 'Economy': 1, 'Premium Economy': 1.45, 'Business': 2.5, 'First': 3.8 }[cabin] || 1;
@@ -645,107 +845,27 @@
       document.getElementById('price-total').textContent = fmt(grandTotal);
     }
 
-    // Bind all configurator controls to live price updates
-    ['cfg-origin', 'cfg-date', 'cfg-days', 'cfg-adults', 'cfg-children', 'cfg-cabin', 'cfg-hotel', 'inc-transfers', 'inc-meals', 'inc-tours', 'inc-visa'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updatePricing);
-      document.getElementById(id).addEventListener('change', updatePricing);
+    ['cfg-origin', 'cfg-date', 'cfg-adults', 'cfg-children', 'cfg-cabin', 'cfg-hotel', 'inc-transfers', 'inc-meals', 'inc-tours', 'inc-visa'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        updatePricing();
+        if (cachedPhotosForDest.photos.length) renderDayCards(cachedPhotosForDest.photos);
+      });
+      document.getElementById(id).addEventListener('change', () => {
+        updatePricing();
+        if (cachedPhotosForDest.photos.length) renderDayCards(cachedPhotosForDest.photos);
+      });
     });
 
-    // Generate 10-Stop Itinerary Aligned Strictly with 10 Distinct Unsplash Photos
-    async function loadAlignedItinerary(dest) {
-      const container = document.getElementById('itinerary-list');
-      const heading = document.getElementById('itin-dest-heading');
-      const status = document.getElementById('itin-status');
-      const cityShort = dest.split(',')[0].trim();
-
-      heading.textContent = dest;
-      status.textContent = `Fetching 10 distinct visuals for ${dest}...`;
-
-      const stopTemplates = [
-        { step: "STOP 01 • ARRIVAL & SKYLINE", title: `Grand Arrival & Panoramic Skyline of ${cityShort}`, desc: `Private airport reception, seamless hotel check-in, and sunset observation deck overview across ${cityShort}'s iconic skyline.`, query: `${cityShort} skyline architecture` },
-        { step: "STOP 02 • HISTORIC CORE", title: `Old Quarter & Architectural Heritage Walk`, desc: `Guided morning exploration through ${cityShort}'s historic boulevards, monumental squares, and centuries-old cultural landmarks.`, query: `${cityShort} historic landmark` },
-        { step: "STOP 03 • ICONIC MONUMENT", title: `Flagship Monument & VIP Fast-Track Access`, desc: `Skip-the-line entry to ${cityShort}'s most celebrated architectural marvel with a dedicated local specialist.`, query: `${cityShort} famous monument` },
-        { step: "STOP 04 • CULINARY & MARKETS", title: `Artisanal Gastronomy & Signature Market District`, desc: `Curated tasting tour through ${cityShort}'s premier food halls, boutique cafes, and local artisan districts.`, query: `${cityShort} street market food` },
-        { step: "STOP 05 • NATURE & SCENIC ESCAPE", title: `Scenic Outskirts, Gardens & Natural Landscapes`, desc: `Half-day excursion to the botanical gardens, coastal cliffs, or mountain viewpoints surrounding ${cityShort}.`, query: `${cityShort} nature landscape` },
-        { step: "STOP 06 • ART & MODERN CULTURE", title: `Contemporary Museum & Design Quarter`, desc: `Private gallery walkthrough exploring modern art, design studios, and flagship concept stores in ${cityShort}.`, query: `${cityShort} museum modern architecture` },
-        { step: "STOP 07 • WATERFRONT & CRUISE", title: `Harbor Promenade & Sunset Horizon Cruise`, desc: `Afternoon leisure along the waterfront followed by a private evening boat charter admiring ${cityShort} from the water.`, query: `${cityShort} waterfront harbor` },
-        { step: "STOP 08 • LUXURY SHOPPING & AVENUE", title: `Flagship Boulevard & Bespoke Retail Experience`, desc: `Stroll down ${cityShort}'s premier luxury avenue with personal concierge recommendations and flagship boutiques.`, query: `${cityShort} city street night` },
-        { step: "STOP 09 • PANORAMIC SUNSET & DINING", title: `Rooftop Lounge & Signature Tasting Dinner`, desc: `Reserved twilight table overlooking ${cityShort} with a multi-course regional tasting menu.`, query: `${cityShort} sunset view` },
-        { step: "STOP 10 • MORNING LEISURE & DEPARTURE", title: `Final Morning Espresso & Chauffeur Airport Transfer`, desc: `Relaxed breakfast, last-minute souvenir curation, and private luxury transfer for your return flight.`, query: `${cityShort} travel aerial` }
-      ];
-
-      // Show clean monochrome skeletons
-      container.innerHTML = stopTemplates.map((s, idx) => `
-        <div class="card-surface rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          <div class="lg:col-span-5 h-64 lg:h-72 bg-zinc-900 animate-pulse"></div>
-          <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
-            <span class="text-[11px] font-bold tracking-[0.2em] text-zinc-500">${s.step}</span>
-            <h4 class="text-xl sm:text-2xl font-bold text-white mt-2">${s.title}</h4>
-            <p class="text-zinc-400 text-sm mt-3 leading-relaxed">${s.desc}</p>
-          </div>
-        </div>
-      `).join('');
-
-      try {
-        // Fetch 15 photos so we can guarantee 10 completely distinct image URLs
-        const res = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(dest + ' travel city landmark')}&per_page=15&orientation=landscape&client_id=${UNSPLASH_ACCESS_KEY}`);
-        const data = await res.json();
-
-        const seenIds = new Set();
-        const distinctPhotos = [];
-        if (data.results) {
-          for (const p of data.results) {
-            if (!seenIds.has(p.id)) {
-              seenIds.add(p.id);
-              distinctPhotos.push(p);
-            }
-            if (distinctPhotos.length === 10) break;
-          }
-        }
-
-        if (distinctPhotos.length > 0) {
-          document.getElementById('hero-banner-img').src = distinctPhotos[0].urls.regular;
-        }
-
-        container.innerHTML = stopTemplates.map((s, idx) => {
-          const photo = distinctPhotos[idx] || distinctPhotos[idx % Math.max(1, distinctPhotos.length)];
-          const imgUrl = photo ? photo.urls.regular : `https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=80&sig=${idx}`;
-          const credit = photo ? `Visual ${idx + 1}/10 • ${photo.user.name}` : `Visual ${idx + 1}/10`;
-
-          return `
-            <div class="group card-surface rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition">
-              <div class="lg:col-span-5 relative h-64 sm:h-72 overflow-hidden bg-zinc-900">
-                <img src="${imgUrl}" alt="${s.title}" class="img-zoom w-full h-full object-cover" loading="lazy" />
-                <div class="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-medium text-zinc-300 border border-white/10">
-                  ${credit}
-                </div>
-              </div>
-              <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between">
-                <div>
-                  <span class="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-400">${s.step}</span>
-                  <h4 class="text-xl sm:text-2xl font-extrabold text-white mt-2 tracking-tight">${s.title}</h4>
-                  <p class="text-zinc-400 text-sm sm:text-base mt-3 leading-relaxed">${s.desc}</p>
-                </div>
-                <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-zinc-500">
-                  <span>Included in Custom Package</span>
-                  <span class="text-white font-semibold">0${idx + 1} / 10</span>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        status.textContent = `Showing ${distinctPhotos.length} distinct destination photos aligned with all 10 itinerary stops`;
-      } catch (err) {
-        status.textContent = 'Unable to load live images. Check internet connection.';
-      }
-    }
+    document.getElementById('cfg-days').addEventListener('input', () => {
+      updatePricing();
+      if (cachedPhotosForDest.photos.length) renderDayCards(cachedPhotosForDest.photos);
+    });
 
     function selectDestination(dest, scrollToTop = true) {
       currentDestination = dest;
       document.getElementById('destination-search').value = dest;
       updatePricing();
-      loadAlignedItinerary(dest);
+      loadDayItinerary(dest, true);
       if (scrollToTop) {
         document.getElementById('studio').scrollIntoView({ behavior: 'smooth' });
       }
@@ -757,7 +877,6 @@
       if (val) selectDestination(val, true);
     });
 
-    // Boot
     window.addEventListener('DOMContentLoaded', () => {
       gsap.timeline()
         .to('#pre-tag', { opacity: 1, y: -4, duration: 0.45 })
@@ -768,7 +887,7 @@
       populateDatalist();
       renderAtlas();
       updatePricing();
-      loadAlignedItinerary('Tokyo, Japan');
+      loadDayItinerary('Tokyo, Japan', true);
     });
   </script>
 </body>
