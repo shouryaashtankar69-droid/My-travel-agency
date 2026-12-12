@@ -88,7 +88,7 @@
         MODEL_STATUS.textContent = 'Ready · secure server connection';
         MODEL_STATUS.parentElement.classList.add('good');
       } else {
-        MODEL_STATUS.textContent = 'Needs setup · add GROQ_API_KEY in Vercel';
+        MODEL_STATUS.textContent = 'Needs setup · add GEMINI_API_KEY in Vercel';
         MODEL_STATUS.parentElement.classList.remove('good');
       }
     } catch (_) {
