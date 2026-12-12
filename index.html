@@ -113,13 +113,13 @@
 
       <div class="relative z-10 max-w-3xl">
         <p class="hero-reveal text-xs font-semibold uppercase tracking-[0.25em] text-zinc-300 mb-3">
-          GEMINI 2.5 FLASH • WIKIMEDIA COMMONS PHOTOS • INSTANT WHATSAPP BOOKING
+          2-STAGE GEMINI RESEARCH • WIKIMEDIA COMMONS PHOTOS • INSTANT WHATSAPP BOOKING
         </p>
         <h2 class="hero-reveal text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-white leading-[1.02] mb-4">
           Design Your World.
         </h2>
         <p class="hero-reveal text-zinc-300 text-sm sm:text-lg max-w-xl mb-6 font-normal">
-          Every city gets a tailored day-by-day schedule matched to your exact trip days, real Wikimedia Commons photography for each stop, and instant WhatsApp booking.
+          Researches top neighborhoods, buildings, scenery, and experiences first, then builds a day-by-day schedule paired with real Wikimedia Commons photos.
         </p>
 
         <form id="global-search-form" class="hero-reveal flex flex-col sm:flex-row gap-2 max-w-xl">
@@ -309,7 +309,7 @@
         <h3 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">
           <span id="itin-days-heading">5-Day</span> Schedule: <span id="itin-dest-heading" class="text-zinc-300">Tokyo, Japan</span>
         </h3>
-        <p id="itin-status" class="text-xs text-zinc-400 mt-1">Aligning Wikimedia Commons landmark photos with daily stops</p>
+        <p id="itin-status" class="text-xs text-zinc-400 mt-1">Researching top areas, landmarks, scenery & things to do...</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
@@ -357,12 +357,11 @@
   <!-- Footer -->
   <footer class="border-t border-white/10 py-10 px-4 sm:px-8 max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-zinc-500">
     <span class="font-extrabold text-white tracking-tight uppercase">DREAMWORLDHOLIDAYS</span>
-    <span>Gemini 2.5 Flash • Wikimedia Commons • WhatsApp Concierge (+91 9370221910)</span>
+    <span>2-Stage Gemini 2.5 Flash • Wikimedia Commons • WhatsApp (+91 9370221910)</span>
     <span>© 2026 Dreamworldholidays</span>
   </footer>
 
   <script>
-    // Configured Gemini API Key & Agency WhatsApp Number
     const GEMINI_API_KEY = 'AQ.Ab8RN6I_YZIVJHnY43jwqG71zjZXoi5CaeZoFTU6Th3D7gRiBQ';
     const GEMINI_MODEL = 'gemini-2.5-flash';
     const AGENCY_WHATSAPP_NUMBER = '919370221910';
@@ -428,10 +427,11 @@
       perPersonText: '₹82,550 per person',
       addonsText: 'Transfers, Meals, Tours'
     };
-    let latestItineraryOverview = '';
+    let latestDossier = null;
     let latestDayPlans = [];
     const usedPhotoUrlsGlobal = new Set();
     const commonsCache = new Map();
+    const dossierCache = new Map();
 
     const SCENE_PHOTO_BANK = {
       temple_shrine: [
@@ -478,53 +478,6 @@
       ]
     };
 
-    const SPECIFIC_CITY_SIGHTS = {
-      "Tokyo": [
-        { name: "Senso-ji Temple & Nakamise Lane", theme: "temple_shrine", slot: "Morning", desc: "Walk through Kaminarimon gate and traditional lanes in Asakusa, Tokyo.", photoQuery: "Sensoji Temple Tokyo" },
-        { name: "Shibuya Crossing & Meiji Jingu Forest", theme: "skyline_urban", slot: "Afternoon", desc: "Experience the quiet cedar path of Meiji Jingu followed by Shibuya's skyline.", photoQuery: "Shibuya Crossing Tokyo" },
-        { name: "Tsukiji Outer Market & Sushi Lanes", theme: "street_market", slot: "Morning", desc: "Sample fresh seafood skewers, tamagoyaki, and matcha treats in central Tokyo.", photoQuery: "Tsukiji Market Tokyo" },
-        { name: "Tokyo Tower & Roppongi Hills View", theme: "skyline_urban", slot: "Evening", desc: "Take in panoramic city views across Tokyo's illuminated districts at dusk.", photoQuery: "Tokyo Tower skyline" }
-      ],
-      "Kyoto": [
-        { name: "Fushimi Inari Taisha Thousand Torii Gates", theme: "temple_shrine", slot: "Morning", desc: "Walk beneath vermilion torii gates climbing the forested slope of Mount Inari in Kyoto.", photoQuery: "Fushimi Inari Taisha Kyoto" },
-        { name: "Arashiyama Bamboo Grove & Tenryu-ji", theme: "mountains_nature", slot: "Late Morning", desc: "Stroll past towering bamboo stalks and historic Zen temple gardens in western Kyoto.", photoQuery: "Arashiyama Bamboo Grove Kyoto" },
-        { name: "Nishiki Market Street Food & Pickles", theme: "street_market", slot: "Afternoon", desc: "Taste Kyoto sweets, matcha snacks, grilled skewers, and local specialties along Nishiki.", photoQuery: "Nishiki Market Kyoto" },
-        { name: "Gion Hanamikoji & Shirakawa Canal", theme: "old_town_architecture", slot: "Evening", desc: "Explore wooden machiya teahouses and stone canal lanes in Kyoto's Gion district at dusk.", photoQuery: "Gion Shirakawa Kyoto" },
-        { name: "Kinkaku-ji Golden Pavilion", theme: "temple_shrine", slot: "Morning", desc: "View the gold-leaf pavilion reflecting across the mirror pond in northern Kyoto.", photoQuery: "Kinkaku-ji Golden Pavilion Kyoto" },
-        { name: "Philosopher's Path & Higashiyama Lanes", theme: "old_town_architecture", slot: "Late Afternoon", desc: "Follow the quiet stone canal path and hillside lanes between temples in eastern Kyoto.", photoQuery: "Higashiyama Kyoto street" }
-      ],
-      "Bangkok": [
-        { name: "Grand Palace & Wat Phra Kaew", theme: "temple_shrine", slot: "Morning", desc: "See intricate spires, golden stupas, and royal courtyards in central Bangkok.", photoQuery: "Grand Palace Bangkok" },
-        { name: "Chinatown Yaowarat Road Night Stalls", theme: "street_market", slot: "Evening", desc: "Sample mango sticky rice, pad thai, seafood, and herbal drinks along Yaowarat.", photoQuery: "Yaowarat Chinatown Bangkok" },
-        { name: "Chao Phraya River Ferry & Wat Arun View", theme: "coast_waterfront", slot: "Late Afternoon", desc: "Ride the river boat across the Chao Phraya and view Wat Arun's porcelain spire.", photoQuery: "Wat Arun Bangkok river" },
-        { name: "Wat Pho Reclining Buddha Temple", theme: "temple_shrine", slot: "Afternoon", desc: "Visit the historic temple complex housing the giant reclining Buddha in Bangkok.", photoQuery: "Wat Pho Bangkok" }
-      ],
-      "Bali": [
-        { name: "Tanah Lot Sea Temple & Coastal Cliffs", theme: "coast_waterfront", slot: "Late Afternoon", desc: "Watch ocean waves crash around the offshore rock temple on Bali's southwest coast.", photoQuery: "Tanah Lot Bali" },
-        { name: "Tegallalang Rice Terraces, Gianyar", theme: "mountains_nature", slot: "Morning", desc: "Walk along stepped green paddies and valley viewpoints in the Bali highlands.", photoQuery: "Tegallalang Rice Terrace Bali" },
-        { name: "Ubud Traditional Art & Food Market", theme: "street_market", slot: "Afternoon", desc: "Browse Balinese woodcarvings, woven bags, and tropical fruit stalls in Ubud.", photoQuery: "Ubud Bali market" },
-        { name: "Uluwatu Cliffside Temple & Ocean View", theme: "coast_waterfront", slot: "Evening", desc: "Stand high above the Indian Ocean on Uluwatu's dramatic limestone cliffs at sunset.", photoQuery: "Uluwatu Temple Bali" }
-      ],
-      "London": [
-        { name: "Tower Bridge & Thames Riverbank Walk", theme: "coast_waterfront", slot: "Morning", desc: "Walk along the South Bank past historic piers and views of Tower Bridge.", photoQuery: "Tower Bridge London" },
-        { name: "Borough Market Food Stalls", theme: "street_market", slot: "Afternoon", desc: "Taste sourdough bakes, cheeses, street food, and specialty coffee at Borough Market.", photoQuery: "Borough Market London" },
-        { name: "Westminster, Big Ben & St. James's Park", theme: "old_town_architecture", slot: "Morning", desc: "See Parliament Square, Big Ben, and palace parklands in central London.", photoQuery: "Big Ben Palace of Westminster London" },
-        { name: "Covent Garden & Soho Streets", theme: "skyline_urban", slot: "Evening", desc: "Wander lively pedestrian squares, theatres, and evening dining spots in West End.", photoQuery: "Covent Garden London" }
-      ],
-      "Rome": [
-        { name: "Colosseum & Roman Forum Stone Ruins", theme: "old_town_architecture", slot: "Morning", desc: "Walk around ancient Roman arches, columns, and forum pathways in central Rome.", photoQuery: "Colosseum Rome" },
-        { name: "Trastevere Cobblestone Lanes & Trattorias", theme: "street_market", slot: "Evening", desc: "Explore ivy-clad alleys, piazzas, and Roman pasta spots across the Tiber in Trastevere.", photoQuery: "Trastevere Rome" },
-        { name: "Pantheon & Piazza Navona Fountains", theme: "old_town_architecture", slot: "Afternoon", desc: "See the Pantheon's oculus dome and stroll between baroque fountains in Piazza Navona.", photoQuery: "Piazza Navona Rome" },
-        { name: "Villa Borghese Pincio Terrace Overlook", theme: "mountains_nature", slot: "Late Afternoon", desc: "Enjoy pine-shaded garden walks and sunset views over Rome's rooftops.", photoQuery: "Villa Borghese Rome" }
-      ],
-      "New York City": [
-        { name: "Brooklyn Bridge & DUMBO Waterfront", theme: "coast_waterfront", slot: "Morning", desc: "Walk across the Brooklyn Bridge cables and frame Manhattan towers from DUMBO.", photoQuery: "Brooklyn Bridge New York" },
-        { name: "Central Park Bethesda Terrace & Bow Bridge", theme: "mountains_nature", slot: "Afternoon", desc: "Stroll tree-lined paths, bridges, and lake views in the middle of Manhattan.", photoQuery: "Bow Bridge Central Park New York" },
-        { name: "Chinatown & Lower East Side Food Walk", theme: "street_market", slot: "Afternoon", desc: "Sample dumplings, noodles, bakeries, and deli classics across Lower Manhattan.", photoQuery: "Chinatown Manhattan New York" },
-        { name: "Times Square & Midtown Skyscrapers", theme: "skyline_urban", slot: "Evening", desc: "Experience bright billboards, avenues, and tall towers in Midtown New York.", photoQuery: "Times Square New York" }
-      ]
-    };
-
     function hashString(str) {
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) {
@@ -544,117 +497,114 @@
       return 'Asia';
     }
 
-    function getSightseeingForCity(cityShort, countryName) {
-      if (SPECIFIC_CITY_SIGHTS[cityShort]) {
-        return SPECIFIC_CITY_SIGHTS[cityShort];
-      }
-      const region = findRegionForDest(`${cityShort}, ${countryName}`);
-      const h = hashString(`${cityShort}::${countryName}`);
-      const focalAngles = [
-        { name: `${cityShort} Historic Center & Main Square`, theme: "old_town_architecture", slot: "Morning", verb: "Walk the central square and heritage streets of", photoQuery: `${cityShort} historic center square` },
-        { name: `${cityShort} Local Market & Food Lane`, theme: "street_market", slot: "Afternoon", verb: "Taste regional dishes and browse local stalls in", photoQuery: `${cityShort} market street food` },
-        { name: `${cityShort} Scenic Overlook & Green Belt`, theme: "mountains_nature", slot: "Late Afternoon", verb: "Head to the open viewpoints and natural scenery around", photoQuery: `${cityShort} landscape viewpoint` },
-        { name: `${cityShort} Waterfront, River or Coast`, theme: "coast_waterfront", slot: "Late Afternoon", verb: "Spend late afternoon along the water edge of", photoQuery: `${cityShort} river coast waterfront` },
-        { name: `${cityShort} Heritage Landmark & Courtyard`, theme: "temple_shrine", slot: "Morning", verb: "Visit key cultural and historic landmarks in", photoQuery: `${cityShort} landmark architecture` },
-        { name: `${cityShort} Evening Boulevard & Dining Quarter`, theme: "skyline_urban", slot: "Evening", verb: "Experience evening lights and local dining in", photoQuery: `${cityShort} city skyline evening` },
-        { name: `${cityShort} Artisan Quarter & Craft Shops`, theme: "old_town_architecture", slot: "Afternoon", verb: "Explore local workshops, murals, and neighborhood lanes in", photoQuery: `${cityShort} old town street` },
-        { name: `${cityShort} Outskirts & Open Terrain Trail`, theme: (region === "Middle East" || region === "Africa") ? "desert_arid" : "mountains_nature", slot: "Morning", verb: "Take a short trip toward the outer terrain of", photoQuery: `${cityShort} ${countryName} scenery` }
-      ];
-
-      const startIdx = h % focalAngles.length;
-      const step = 1 + (h % 3);
-      const result = [];
-      for (let i = 0; i < 6; i++) {
-        result.push(focalAngles[(startIdx + i * step) % focalAngles.length]);
-      }
-      return result;
+    function waitMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    function getPacingNoteForDays(days, cityShort, origin) {
-      return `${days}-day itinerary for ${cityShort} departing from and returning to ${origin}, paced with arrival/departure transfers, local neighborhoods, and signature landmarks.`;
-    }
+    async function callGeminiJson({ prompt, responseSchema, temperature = 0.4, maxRetries = 2 }) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+      let lastErr = null;
 
-    function buildLocalDayPlans(days, origin, dest, hotel, startDateStr) {
-      const parts = dest.split(',').map(s => s.trim());
-      const cityShort = parts[0];
-      const countryName = parts[1] || parts[0];
-      const nights = Math.max(1, days - 1);
-      const sights = getSightseeingForCity(cityShort, countryName);
-      const citySeed = hashString(`${cityShort}:${days}`);
-      const plans = [];
-      let sightCursor = citySeed % sights.length;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature,
+                responseMimeType: 'application/json',
+                responseSchema
+              }
+            })
+          });
 
-      for (let dayNum = 1; dayNum <= days; dayNum++) {
-        const dateLabel = formatDateOffset(startDateStr, dayNum - 1);
-        if (dayNum === 1) {
-          const s1 = sights[sightCursor++ % sights.length];
-          const s2 = sights[sightCursor++ % sights.length];
-          plans.push({
-            day: dayNum,
-            dateLabel,
-            phase: `DAY 1 OF ${days} • ARRIVAL IN ${cityShort.toUpperCase()}`,
-            title: `Day 1 • Arrive from ${origin} & First Stops in ${cityShort}`,
-            timeline: [
-              `Travel from ${origin} to ${cityShort} and transfer to your ${hotel} stay.`,
-              `Check in for Night 1 of ${nights} at ${hotel}, then head out to ${s1.name}.`,
-              `Continue to ${s2.name} for an easy first look at ${cityShort}.`
-            ],
-            sightseeing: [s1, s2]
-          });
-        } else if (dayNum === days) {
-          const sFinal = sights[sightCursor++ % sights.length];
-          plans.push({
-            day: dayNum,
-            dateLabel,
-            phase: `DAY ${days} OF ${days} • RETURN TO ${origin.toUpperCase()}`,
-            title: `Day ${days} • Final Stop & Return to ${origin}`,
-            timeline: [
-              `Enjoy a morning visit to ${sFinal.name} in ${cityShort}.`,
-              `Check out of ${hotel} after ${nights} night(s) and transfer to the terminal/station.`,
-              `Depart ${cityShort} for your return trip to ${origin}.`
-            ],
-            sightseeing: [sFinal]
-          });
-        } else {
-          const sA = sights[sightCursor++ % sights.length];
-          const sB = sights[sightCursor++ % sights.length];
-          const nightNum = Math.min(dayNum, nights);
-          plans.push({
-            day: dayNum,
-            dateLabel,
-            phase: `DAY ${dayNum} OF ${days} • NIGHT ${nightNum} OF ${nights}`,
-            title: `Day ${dayNum} • ${sA.name} & ${sB.name}`,
-            timeline: [
-              `Start the day at ${sA.name} in ${cityShort}.`,
-              `Head to ${sB.name} and return to ${hotel} for Night ${nightNum} of ${nights}.`
-            ],
-            sightseeing: [sA, sB]
-          });
+          if (res.status === 429 && attempt < maxRetries) {
+            await waitMs(2200 * (attempt + 1));
+            continue;
+          }
+
+          if (!res.ok) {
+            throw new Error(`Gemini HTTP ${res.status}`);
+          }
+
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error('Empty Gemini response');
+          return JSON.parse(rawText);
+        } catch (err) {
+          lastErr = err;
+          if (attempt < maxRetries) {
+            await waitMs(1500 * (attempt + 1));
+          }
         }
       }
-
-      return {
-        overview: getPacingNoteForDays(days, cityShort, origin),
-        days: plans
-      };
+      throw lastErr || new Error('Gemini request failed');
     }
 
-    // Gemini 2.5 Flash Structured JSON Generator
-    async function generateItineraryWithGemini({ dest, origin, days, nights, hotel, cabin, headCount, startDateStr, addonsText }) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+    // STEP 1: Research top areas, buildings/landmarks, scenery, and things to do
+    async function researchDestinationDossier(dest, onProgress) {
+      if (dossierCache.has(dest)) {
+        return dossierCache.get(dest);
+      }
+
+      if (onProgress) onProgress(`Step 1/2: Researching top areas, landmarks, scenery & things to do in ${dest}...`);
 
       const prompt = [
-        `Create a concise, practical ${days}-day (${nights}-night) travel itinerary for "${dest}" departing from and returning to "${origin}".`,
-        `Travelers: ${headCount} pax | Cabin: ${cabin} | Stay: ${hotel} | Inclusions: ${addonsText || 'Standard'}.`,
-        `Start date: ${startDateStr || 'Upcoming'}.`,
-        `Requirements:`,
-        `- Day 1 must cover arrival from ${origin}, hotel check-in (${hotel}), and initial sightseeing in ${dest}.`,
-        `- Middle days must cover distinct sightseeing stops in ${dest} without repeating the same stop across days.`,
-        `- Final day (Day ${days}) must cover a brief morning stop, hotel checkout, and return travel to ${origin}.`,
-        `- For every sightseeing stop, provide a clean, specific "photoQuery" (e.g. landmark name + city) suitable for Wikimedia Commons image search, plus a "theme" from: temple_shrine, skyline_urban, street_market, old_town_architecture, mountains_nature, coast_waterfront, desert_arid.`
+        `Act as a senior international tour researcher for a luxury travel agency.`,
+        `Research "${dest}" thoroughly and return factual, authentic highlights specifically for "${dest}" (no generic filler).`,
+        `Include:`,
+        `1. topAreas: 5-7 well-known neighborhoods, districts, or quarters in "${dest}".`,
+        `2. landmarksAndBuildings: 6-8 iconic buildings, monuments, temples, palaces, towers, or historic sites in "${dest}".`,
+        `3. sceneryAndNature: 4-6 notable scenic viewpoints, parks, waterfronts, mountains, beaches, or natural spots in or near "${dest}".`,
+        `4. thingsToDo: 6-8 authentic activities, food/market experiences, cultural outings, or excursions in "${dest}".`,
+        `5. summaryNote: A concise 2-sentence travel briefing on how to group "${dest}" geographically.`
       ].join('\n');
 
-      const responseSchema = {
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          summaryNote: { type: 'STRING' },
+          topAreas: { type: 'ARRAY', items: { type: 'STRING' } },
+          landmarksAndBuildings: { type: 'ARRAY', items: { type: 'STRING' } },
+          sceneryAndNature: { type: 'ARRAY', items: { type: 'STRING' } },
+          thingsToDo: { type: 'ARRAY', items: { type: 'STRING' } }
+        },
+        required: ['summaryNote', 'topAreas', 'landmarksAndBuildings', 'sceneryAndNature', 'thingsToDo']
+      };
+
+      const dossier = await callGeminiJson({ prompt, responseSchema: schema, temperature: 0.35, maxRetries: 2 });
+      dossierCache.set(dest, dossier);
+      return dossier;
+    }
+
+    // STEP 2: Build day-by-day schedule grounded strictly in the researched dossier
+    async function planItineraryFromDossier({ dossier, dest, origin, days, nights, hotel, cabin, headCount, startDateStr, addonsText, onProgress }) {
+      if (onProgress) onProgress(`Step 2/2: Crafting ${days}-day route & schedule from researched places in ${dest}...`);
+
+      const prompt = [
+        `You are a senior travel & tourism itinerary planner.`,
+        `Using ONLY the researched facts below for "${dest}", create a well-paced ${days}-day (${nights}-night) itinerary departing from and returning to "${origin}".`,
+        `Trip config: ${headCount} travelers | Cabin: ${cabin} | Hotel: ${hotel} | Inclusions: ${addonsText} | Start: ${startDateStr || 'Upcoming'}.`,
+        ``,
+        `RESEARCHED DOSSIER FOR ${dest}:`,
+        `- Top Areas: ${(dossier.topAreas || []).join('; ')}`,
+        `- Landmarks & Buildings: ${(dossier.landmarksAndBuildings || []).join('; ')}`,
+        `- Scenery & Nature: ${(dossier.sceneryAndNature || []).join('; ')}`,
+        `- Things to Do: ${(dossier.thingsToDo || []).join('; ')}`,
+        `- Geographic Note: ${dossier.summaryNote || ''}`,
+        ``,
+        `Rules:`,
+        `- Group nearby areas/stops logically per day so travel is practical, not zigzagging randomly.`,
+        `- Do NOT repeat the exact same sightseeing stop across multiple days.`,
+        `- Day 1 must cover arrival from ${origin}, transfer/check-in at ${hotel}, and an initial area/stop in ${dest}.`,
+        `- Middle days must highlight specific named buildings, areas, scenery, and things to do from the dossier above.`,
+        `- Day ${days} must cover a final morning stop/area, check-out from ${hotel}, and return travel to ${origin}.`,
+        `- Each sightseeing stop needs: "name" (exact real place/experience), "area" (neighborhood/zone), "slot" (Morning/Afternoon/Evening), "theme" (temple_shrine | skyline_urban | street_market | old_town_architecture | mountains_nature | coast_waterfront | desert_arid), "photoQuery" (exact landmark + ${dest} for Wikimedia Commons search), and "desc" (concise practical detail).`
+      ].join('\n');
+
+      const schema = {
         type: 'OBJECT',
         properties: {
           overview: { type: 'STRING' },
@@ -666,22 +616,20 @@
                 day: { type: 'INTEGER' },
                 phase: { type: 'STRING' },
                 title: { type: 'STRING' },
-                timeline: {
-                  type: 'ARRAY',
-                  items: { type: 'STRING' }
-                },
+                timeline: { type: 'ARRAY', items: { type: 'STRING' } },
                 sightseeing: {
                   type: 'ARRAY',
                   items: {
                     type: 'OBJECT',
                     properties: {
                       name: { type: 'STRING' },
+                      area: { type: 'STRING' },
                       slot: { type: 'STRING' },
                       theme: { type: 'STRING' },
                       photoQuery: { type: 'STRING' },
                       desc: { type: 'STRING' }
                     },
-                    required: ['name', 'slot', 'theme', 'photoQuery', 'desc']
+                    required: ['name', 'area', 'slot', 'theme', 'photoQuery', 'desc']
                   }
                 }
               },
@@ -692,52 +640,109 @@
         required: ['overview', 'days']
       };
 
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.45,
-            responseMimeType: 'application/json',
-            responseSchema
-          }
-        })
-      });
-
-      if (!res.ok) {
-        throw new Error(`Gemini HTTP ${res.status}`);
+      const planned = await callGeminiJson({ prompt, responseSchema: schema, temperature: 0.4, maxRetries: 2 });
+      if (!Array.isArray(planned.days) || planned.days.length !== days) {
+        throw new Error('Day count mismatch');
       }
 
-      const data = await res.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawText) {
-        throw new Error('Empty Gemini response');
-      }
-
-      const parsed = JSON.parse(rawText);
-      if (!Array.isArray(parsed.days) || parsed.days.length !== days) {
-        throw new Error('Invalid Gemini day count');
-      }
-
-      parsed.days = parsed.days.map((d, idx) => ({
+      planned.days = planned.days.map((d, idx) => ({
         day: idx + 1,
         dateLabel: formatDateOffset(startDateStr, idx),
         phase: d.phase || `DAY ${idx + 1} OF ${days}`,
         title: d.title || `Day ${idx + 1} in ${dest}`,
         timeline: Array.isArray(d.timeline) && d.timeline.length ? d.timeline : [`Explore ${dest}.`],
-        sightseeing: Array.isArray(d.sightseeing) && d.sightseeing.length
-          ? d.sightseeing
-          : [{ name: `${dest} Landmark`, slot: 'Daytime', theme: 'skyline_urban', photoQuery: `${dest} landmark`, desc: `Visit key sights in ${dest}.` }]
+        sightseeing: Array.isArray(d.sightseeing) && d.sightseeing.length ? d.sightseeing : []
       }));
 
-      return parsed;
+      return planned;
+    }
+
+    function buildLocalFallbackDossierAndPlan(days, origin, dest, hotel, startDateStr) {
+      const parts = dest.split(',').map(s => s.trim());
+      const cityShort = parts[0];
+      const countryName = parts[1] || parts[0];
+      const region = findRegionForDest(dest);
+      const nights = Math.max(1, days - 1);
+
+      const dossier = {
+        summaryNote: `Explore ${cityShort} (${countryName}) across its central heritage quarter, local markets, waterfront/scenic overlooks, and evening dining streets.`,
+        topAreas: [`${cityShort} Historic Center`, `${cityShort} Old Quarter`, `${cityShort} Waterfront District`, `${cityShort} Market Quarter`],
+        landmarksAndBuildings: [`${cityShort} Heritage Landmark`, `${cityShort} Central Monument`, `${cityShort} Civic Square`],
+        sceneryAndNature: [`${cityShort} Scenic Overlook`, (region === 'Middle East' || region === 'Africa') ? `${cityShort} Desert Horizon` : `${cityShort} Park & Ridge View`],
+        thingsToDo: [`Local food walk in ${cityShort}`, `Evening promenade in ${cityShort}`, `Craft & market browsing in ${cityShort}`]
+      };
+
+      const pool = [
+        { name: `${cityShort} Historic Center & Main Square`, area: `${cityShort} Historic Center`, slot: 'Morning', theme: 'old_town_architecture', photoQuery: `${cityShort} ${countryName} historic square`, desc: `Walk the main square and key historic buildings in ${cityShort}.` },
+        { name: `${cityShort} Local Market & Food Lane`, area: `${cityShort} Market Quarter`, slot: 'Afternoon', theme: 'street_market', photoQuery: `${cityShort} ${countryName} market`, desc: `Sample local specialties and explore neighborhood stalls in ${cityShort}.` },
+        { name: `${cityShort} Scenic Overlook & Green Belt`, area: `${cityShort} Ridge & Parks`, slot: 'Late Afternoon', theme: 'mountains_nature', photoQuery: `${cityShort} ${countryName} viewpoint landscape`, desc: `Take in panoramic scenery and open viewpoints around ${cityShort}.` },
+        { name: `${cityShort} Waterfront & Evening Promenade`, area: `${cityShort} Waterfront`, slot: 'Evening', theme: 'coast_waterfront', photoQuery: `${cityShort} ${countryName} waterfront`, desc: `Spend late afternoon and evening along the water and dining lanes.` }
+      ];
+
+      const plans = [];
+      let cursor = hashString(`${cityShort}:${days}`) % pool.length;
+
+      for (let dayNum = 1; dayNum <= days; dayNum++) {
+        const dateLabel = formatDateOffset(startDateStr, dayNum - 1);
+        if (dayNum === 1) {
+          const s1 = pool[cursor++ % pool.length];
+          const s2 = pool[cursor++ % pool.length];
+          plans.push({
+            day: 1,
+            dateLabel,
+            phase: `DAY 1 • ARRIVAL IN ${cityShort.toUpperCase()}`,
+            title: `Day 1 • Arrive from ${origin}, Check-In & ${s1.area}`,
+            timeline: [
+              `Travel from ${origin} to ${cityShort} and transfer to your ${hotel} hotel.`,
+              `Check in for Night 1 of ${nights} at ${hotel}, then visit ${s1.name}.`,
+              `Continue to ${s2.name} before dinner.`
+            ],
+            sightseeing: [s1, s2]
+          });
+        } else if (dayNum === days) {
+          const sLast = pool[cursor++ % pool.length];
+          plans.push({
+            day: dayNum,
+            dateLabel,
+            phase: `DAY ${days} • RETURN TO ${origin.toUpperCase()}`,
+            title: `Day ${days} • Morning Stop & Return to ${origin}`,
+            timeline: [
+              `Enjoy a morning visit to ${sLast.name} in ${cityShort}.`,
+              `Check out of ${hotel} after ${nights} night(s) and head to the departure point.`,
+              `Return journey from ${cityShort} to ${origin}.`
+            ],
+            sightseeing: [sLast]
+          });
+        } else {
+          const sA = pool[cursor++ % pool.length];
+          const sB = pool[cursor++ % pool.length];
+          const nightNum = Math.min(dayNum, nights);
+          plans.push({
+            day: dayNum,
+            dateLabel,
+            phase: `DAY ${dayNum} • NIGHT ${nightNum} OF ${nights}`,
+            title: `Day ${dayNum} • ${sA.name} & ${sB.name}`,
+            timeline: [
+              `Head out to ${sA.name} (${sA.area}).`,
+              `Continue to ${sB.name} (${sB.area}) and return to ${hotel} for Night ${nightNum} of ${nights}.`
+            ],
+            sightseeing: [sA, sB]
+          });
+        }
+      }
+
+      return {
+        dossier,
+        planned: {
+          overview: `${days}-day itinerary for ${cityShort} from ${origin} covering top areas, landmarks, scenery, and local activities.`,
+          days: plans
+        }
+      };
     }
 
     function pickFallbackScenePhoto(theme, cityShort, idx) {
       const bank = SCENE_PHOTO_BANK[theme] || SCENE_PHOTO_BANK.skyline_urban;
       const h = hashString(`${cityShort}::${theme}::${idx}`);
-
       for (let i = 0; i < bank.length; i++) {
         const candidate = bank[(h + i) % bank.length];
         if (!usedPhotoUrlsGlobal.has(candidate)) {
@@ -745,7 +750,6 @@
           return candidate;
         }
       }
-
       const allThemes = Object.keys(SCENE_PHOTO_BANK);
       for (let t = 0; t < allThemes.length; t++) {
         const arr = SCENE_PHOTO_BANK[allThemes[(h + t) % allThemes.length]];
@@ -756,11 +760,9 @@
           }
         }
       }
-
       return bank[h % bank.length];
     }
 
-    // Wikimedia Commons API Fetcher (zero API key required)
     async function fetchWikimediaCommonsPhoto(query, fallbackUrl) {
       const cleanQuery = (query || '').replace(/[^\w\s-]/g, ' ').trim();
       if (!cleanQuery) return fallbackUrl;
@@ -815,7 +817,6 @@
         .slice(0, 6)
         .map(d => `Day ${d.day}: ${d.sightseeing.map(sp => sp.name).join(' + ')}`)
         .join('\n');
-
       const extraDaysNote = latestDayPlans.length > 6 ? `\n...and ${latestDayPlans.length - 6} more day(s)` : '';
 
       const message = [
@@ -846,6 +847,9 @@
     async function renderDayItinerary(forceAiRefresh = false) {
       const seq = ++itineraryRenderSeq;
       usedPhotoUrlsGlobal.clear();
+      if (forceAiRefresh) {
+        dossierCache.delete(currentDestination);
+      }
 
       const container = document.getElementById('itinerary-list');
       const status = document.getElementById('itin-status');
@@ -864,13 +868,30 @@
       document.getElementById('itin-days-heading').textContent = `${days}-Day`;
       document.getElementById('itin-dest-heading').textContent = currentDestination;
 
-      status.textContent = `Generating ${days}-day ${currentDestination} plan with Gemini 2.5 Flash & fetching Wikimedia Commons photos...`;
+      container.innerHTML = `
+        <div class="card-surface rounded-3xl p-6 sm:p-8 text-sm text-zinc-300 space-y-2">
+          <p class="font-bold text-white">Preparing ${days}-Day ${currentDestination} Itinerary...</p>
+          <p id="itin-progress-detail" class="text-xs text-zinc-400">Step 1/2: Researching top areas, landmarks, scenery & things to do...</p>
+        </div>
+      `;
 
-      let planBundle;
-      let sourceLabel = 'Gemini 2.5 Flash + Wikimedia Commons';
+      const setProgress = (msg) => {
+        if (seq !== itineraryRenderSeq) return;
+        status.textContent = msg;
+        const detailEl = document.getElementById('itin-progress-detail');
+        if (detailEl) detailEl.textContent = msg;
+      };
+
+      let dossier;
+      let planned;
+      let sourceLabel = '2-Stage Gemini 2.5 Flash + Wikimedia Commons';
 
       try {
-        planBundle = await generateItineraryWithGemini({
+        dossier = await researchDestinationDossier(currentDestination, setProgress);
+        if (seq !== itineraryRenderSeq) return;
+
+        planned = await planItineraryFromDossier({
+          dossier,
           dest: currentDestination,
           origin,
           days,
@@ -879,16 +900,20 @@
           cabin,
           headCount,
           startDateStr,
-          addonsText: latestPricingSummary.addonsText
+          addonsText: latestPricingSummary.addonsText,
+          onProgress: setProgress
         });
       } catch (_) {
-        planBundle = buildLocalDayPlans(days, origin, currentDestination, hotel, startDateStr);
-        sourceLabel = 'Local Schedule + Wikimedia Commons';
+        const fallback = buildLocalFallbackDossierAndPlan(days, origin, currentDestination, hotel, startDateStr);
+        dossier = fallback.dossier;
+        planned = fallback.planned;
+        sourceLabel = 'Structured Fallback + Wikimedia Commons';
       }
 
       if (seq !== itineraryRenderSeq) return;
 
-      // Fetch destination hero photo + per-stop Wikimedia Commons photos
+      setProgress(`Fetching real Wikimedia Commons photos for ${currentDestination} & daily stops...`);
+
       const destHeroFallback = pickFallbackScenePhoto('skyline_urban', cityShort, 0);
       const destHeroUrl = await fetchWikimediaCommonsPhoto(`${cityShort} ${countryName}`, destHeroFallback);
       if (seq !== itineraryRenderSeq) return;
@@ -897,7 +922,7 @@
       let stopCounter = 1;
       const preparedDays = [];
 
-      for (const plan of planBundle.days) {
+      for (const plan of planned.days) {
         const enrichedSpots = [];
         for (const spot of plan.sightseeing) {
           const fallbackUrl = pickFallbackScenePhoto(spot.theme, cityShort, stopCounter++);
@@ -906,29 +931,49 @@
           if (photoUrl === fallbackUrl) {
             photoUrl = await fetchWikimediaCommonsPhoto(`${cityShort} ${countryName}`, fallbackUrl);
           }
-          enrichedSpots.push({
-            ...spot,
-            photoUrl
-          });
+          enrichedSpots.push({ ...spot, photoUrl });
         }
-        preparedDays.push({
-          ...plan,
-          sightseeing: enrichedSpots
-        });
+        preparedDays.push({ ...plan, sightseeing: enrichedSpots });
       }
 
       if (seq !== itineraryRenderSeq) return;
 
-      latestItineraryOverview = planBundle.overview;
+      latestDossier = dossier;
       latestDayPlans = preparedDays;
       updateWhatsAppLinks();
 
-      container.innerHTML = `
-        <div class="card-surface rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-zinc-300 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div><strong class="text-white">Trip Overview (${days} Days):</strong> ${planBundle.overview}</div>
-          <span class="text-[11px] uppercase tracking-wider text-zinc-400 shrink-0">${sourceLabel}</span>
+      const dossierCardHTML = `
+        <div class="card-surface rounded-3xl p-6 sm:p-8 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400">DESTINATION RESEARCH BRIEF</span>
+              <h4 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">${currentDestination} — Top Areas, Landmarks, Scenery & Things to Do</h4>
+            </div>
+            <span class="text-[11px] uppercase tracking-wider text-zinc-400">${sourceLabel}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${planned.overview} ${dossier.summaryNote || ''}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 pt-1 text-xs">
+            <div class="bg-zinc-900/90 rounded-2xl p-3.5 border border-white/5">
+              <p class="font-bold text-white uppercase tracking-wider text-[10px] mb-1.5">Top Areas</p>
+              <p class="text-zinc-300 leading-relaxed">${(dossier.topAreas || []).join(' • ')}</p>
+            </div>
+            <div class="bg-zinc-900/90 rounded-2xl p-3.5 border border-white/5">
+              <p class="font-bold text-white uppercase tracking-wider text-[10px] mb-1.5">Landmarks & Buildings</p>
+              <p class="text-zinc-300 leading-relaxed">${(dossier.landmarksAndBuildings || []).join(' • ')}</p>
+            </div>
+            <div class="bg-zinc-900/90 rounded-2xl p-3.5 border border-white/5">
+              <p class="font-bold text-white uppercase tracking-wider text-[10px] mb-1.5">Scenery & Nature</p>
+              <p class="text-zinc-300 leading-relaxed">${(dossier.sceneryAndNature || []).join(' • ')}</p>
+            </div>
+            <div class="bg-zinc-900/90 rounded-2xl p-3.5 border border-white/5">
+              <p class="font-bold text-white uppercase tracking-wider text-[10px] mb-1.5">Things to Do</p>
+              <p class="text-zinc-300 leading-relaxed">${(dossier.thingsToDo || []).join(' • ')}</p>
+            </div>
+          </div>
         </div>
-      ` + preparedDays.map((plan) => {
+      `;
+
+      const daysHTML = preparedDays.map((plan) => {
         const stopCardsHTML = plan.sightseeing.map((item) => `
           <div class="group rounded-2xl overflow-hidden bg-zinc-900/90 border border-white/10 flex flex-col">
             <div class="relative h-48 w-full overflow-hidden bg-zinc-950">
@@ -939,6 +984,7 @@
             </div>
             <div class="p-4 flex-1 flex flex-col justify-between">
               <div>
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">${item.area || currentDestination}</p>
                 <h5 class="text-sm font-bold text-white leading-snug">${item.name}</h5>
                 <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${item.desc}</p>
               </div>
@@ -983,10 +1029,9 @@
         `;
       }).join('');
 
+      container.innerHTML = dossierCardHTML + daysHTML;
       status.textContent = `${days}-Day schedule for ${currentDestination} (${origin} return) • ${sourceLabel}`;
-      if (forceAiRefresh) {
-        gsap.fromTo('#itinerary-list > div', { opacity: 0.65, y: 8 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.05 });
-      }
+      gsap.fromTo('#itinerary-list > div', { opacity: 0.65, y: 8 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.05 });
     }
 
     function populateDatalist() {
@@ -1149,7 +1194,7 @@
       clearTimeout(itineraryDebounceTimer);
       itineraryDebounceTimer = setTimeout(() => {
         renderDayItinerary(forceAiRefresh);
-      }, 280);
+      }, 650);
     }
 
     ['cfg-origin', 'cfg-date', 'cfg-adults', 'cfg-children', 'cfg-cabin', 'cfg-hotel', 'inc-transfers', 'inc-meals', 'inc-tours', 'inc-visa'].forEach(id => {
