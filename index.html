@@ -238,12 +238,12 @@
     </div>
 
     <div class="mt-4 card-surface rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-      <label for="cfg-gemini-key" class="text-zinc-400 font-semibold uppercase tracking-wider shrink-0">Gemini Key (`AIza...`)</label>
+      <label for="cfg-gemini-key" class="text-zinc-400 font-semibold uppercase tracking-wider shrink-0">Gemini Auth Key (`AQ.Ab...`)</label>
       <input
         type="text"
         id="cfg-gemini-key"
         value="AQ.Ab8RN6JBYJNwggHub9YHbHfc0Lt6c4w3pJrgCGl0yaRocsdoCQ"
-        placeholder="Paste AIza... key from Google AI Studio"
+        placeholder="Paste AQ.Ab... key from Google AI Studio"
         class="w-full sm:max-w-md bg-zinc-900 text-white px-3 py-1.5 rounded-lg border border-white/10 focus:border-white focus:outline-none font-mono text-xs"
       />
     </div>
@@ -384,7 +384,6 @@
 
     let currentDestination = 'Tokyo, Japan';
     let activeRegion = 'All';
-    let aiPlacesList = [];
     let latestPricingSummary = null;
     let latestDayPlans = [];
     const usedPhotoUrlsGlobal = new Set();
@@ -411,18 +410,35 @@
       }[m]));
     }
 
-    async function callGeminiStructured({ prompt, responseSchema, temperature = 0.85 }) {
+    function parseJsonFromModelText(rawText) {
+      const cleaned = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      return JSON.parse(cleaned);
+    }
+
+    async function callGeminiPrompt({ prompt, temperature = 0.85 }) {
       const key = getActiveGeminiKey();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+      const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){GEMINI_MODEL}:generateContent`;
+
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': key
+        },
         body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: prompt }]
+            }
+          ],
           generationConfig: {
             temperature,
-            responseMimeType: 'application/json',
-            responseSchema
+            responseMimeType: 'application/json'
           }
         })
       });
@@ -431,92 +447,76 @@
       if (!res.ok) {
         throw new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
       }
+
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!rawText) {
         throw new Error('Gemini returned empty text.');
       }
-      return JSON.parse(rawText);
+
+      return parseJsonFromModelText(rawText);
     }
 
     async function askGeminiForFullItinerary({ dest, origin, days, nights, hotel, cabin, headCount, startDateStr, addonsText, runNonce }) {
-      const prompt = [
-        `Write a completely original, bespoke ${days}-day (${nights}-night) travel plan for "${dest}" departing from and returning to "${origin}".`,
-        `Generation token: ${runNonce}. Travelers: ${headCount} pax. Flight cabin: ${cabin}. Accommodation: ${hotel}. Inclusions: ${addonsText}. Departure date: ${startDateStr || 'Open'}.`,
-        `Do NOT use generic or formulaic wording. Invent fresh, natural headings, notes, and descriptions tailored to "${dest}"'s real neighborhoods, streets, architecture, landscapes, food, and local rhythm.`,
-        `Every stop must include a specific "wikimediaQuery" for Wikimedia Commons image search and a unique "photoCaption" written for that stop.`
-      ].join('\n');
+      const prompt = `
+You are a travel and tourism planner for DREAMWORLDHOLIDAYS.
+Create a completely fresh, detailed ${days}-day (${nights}-night) itinerary for "${dest}" departing from and returning to "${origin}".
+Request ID: ${runNonce}
+Travelers: ${headCount}
+Flight Cabin: ${cabin}
+Hotel Category: ${hotel}
+Inclusions: ${addonsText}
+Departure Date: ${startDateStr || 'Flexible'}
 
-      const schema = {
-        type: 'OBJECT',
-        properties: {
-          headline: { type: 'STRING' },
-          editorialIntro: { type: 'STRING' },
-          heroWikimediaQuery: { type: 'STRING' },
-          days: {
-            type: 'ARRAY',
-            items: {
-              type: 'OBJECT',
-              properties: {
-                dayNumber: { type: 'INTEGER' },
-                dayBadge: { type: 'STRING' },
-                dayTitle: { type: 'STRING' },
-                notes: {
-                  type: 'ARRAY',
-                  items: { type: 'STRING' }
-                },
-                stops: {
-                  type: 'ARRAY',
-                  items: {
-                    type: 'OBJECT',
-                    properties: {
-                      stopTitle: { type: 'STRING' },
-                      locationTag: { type: 'STRING' },
-                      timeOfDay: { type: 'STRING' },
-                      description: { type: 'STRING' },
-                      wikimediaQuery: { type: 'STRING' },
-                      photoCaption: { type: 'STRING' }
-                    },
-                    required: ['stopTitle', 'locationTag', 'timeOfDay', 'description', 'wikimediaQuery', 'photoCaption']
-                  }
-                }
-              },
-              required: ['dayNumber', 'dayBadge', 'dayTitle', 'notes', 'stops']
-            }
-          }
-        },
-        required: ['headline', 'editorialIntro', 'heroWikimediaQuery', 'days']
-      };
+Write every heading, note, stop title, description, and photo caption specifically for "${dest}" and its real neighborhoods, streets, landmarks, buildings, scenery, and experiences. Do not repeat generic templates.
 
-      return callGeminiStructured({ prompt, responseSchema: schema, temperature: 0.9 });
+Return ONLY valid JSON matching this exact structure:
+{
+  "headline": "Short title for this trip",
+  "editorialIntro": "Overview tailored to ${dest}",
+  "heroWikimediaQuery": "Specific query for ${dest} landmark or scenery",
+  "days": [
+    {
+      "dayNumber": 1,
+      "dayBadge": "Label for day 1",
+      "dayTitle": "Title for day 1",
+      "notes": ["Step or note 1", "Step or note 2"],
+      "stops": [
+        {
+          "stopTitle": "Real place or activity in ${dest}",
+          "locationTag": "Area or district in ${dest}",
+          "timeOfDay": "Morning / Afternoon / Evening",
+          "description": "What to do and see here",
+          "wikimediaQuery": "Specific Wikimedia Commons search query for this stop",
+          "photoCaption": "Caption written for this stop photo"
+        }
+      ]
+    }
+  ]
+}
+`.trim();
+
+      return callGeminiPrompt({ prompt, temperature: 0.9 });
     }
 
     async function askGeminiForDestinationSuggestions(region, filterText) {
-      const prompt = [
-        `List 12 diverse travel destinations (countries and/or notable cities) for region: "${region}"${filterText ? ` matching or inspired by "${filterText}"` : ''}.`,
-        `For each item, return "destination" (e.g. "Kyoto, Japan" or "Oman"), "region", a short custom "blurb" written by you, and 3-5 "subPlaces" (specific neighborhoods, towns, or landmarks).`
-      ].join('\n');
+      const prompt = `
+Suggest 12 travel destinations (countries and/or cities) for region "${region}"${filterText ? ` related to "${filterText}"` : ''}.
+Write a distinct short blurb and 3 to 5 specific subPlaces for each destination.
 
-      const schema = {
-        type: 'OBJECT',
-        properties: {
-          places: {
-            type: 'ARRAY',
-            items: {
-              type: 'OBJECT',
-              properties: {
-                destination: { type: 'STRING' },
-                region: { type: 'STRING' },
-                blurb: { type: 'STRING' },
-                subPlaces: { type: 'ARRAY', items: { type: 'STRING' } }
-              },
-              required: ['destination', 'region', 'blurb', 'subPlaces']
-            }
-          }
-        },
-        required: ['places']
-      };
+Return ONLY valid JSON matching this exact structure:
+{
+  "places": [
+    {
+      "destination": "City or Country",
+      "region": "${region}",
+      "blurb": "Short description",
+      "subPlaces": ["Place 1", "Place 2", "Place 3"]
+    }
+  ]
+}
+`.trim();
 
-      const res = await callGeminiStructured({ prompt, responseSchema: schema, temperature: 0.85 });
+      const res = await callGeminiPrompt({ prompt, temperature: 0.85 });
       return Array.isArray(res.places) ? res.places : [];
     }
 
@@ -534,7 +534,7 @@
         }
       }
 
-      const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch=${encodeURIComponent(cleanQuery + ' filetype:bitmap')}&prop=imageinfo&iiprop=url|mime&iiurlwidth=1200`;
+      const endpoint = `[https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch=$](https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch=$){encodeURIComponent(cleanQuery + ' filetype:bitmap')}&prop=imageinfo&iiprop=url|mime&iiurlwidth=1200`;
 
       try {
         const res = await fetch(endpoint);
@@ -583,7 +583,7 @@
         ...lines
       ].join('\n');
 
-      return `https://wa.me/${AGENCY_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+      return `[https://wa.me/$](https://wa.me/$){AGENCY_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
     }
 
     function updateWhatsAppLinks() {
@@ -620,7 +620,7 @@
 
       btn.disabled = true;
       btn.textContent = 'Generating...';
-      status.textContent = `Requesting fresh ${days}-day ${currentDestination} copy from Gemini 2.5 Flash...`;
+      status.textContent = `Calling Gemini 2.5 Flash for ${days}-day ${currentDestination}...`;
       container.innerHTML = '';
 
       try {
@@ -668,7 +668,7 @@
         `;
 
         const dayCards = builtDays.map((d) => {
-          const stopCards = d.stops.map((sp) => {
+          const stopCards = (d.stops || []).map((sp) => {
             const imgEl = sp.photoUrl
               ? `<img src="${escapeHtml(sp.photoUrl)}" alt="${escapeHtml(sp.photoCaption || sp.stopTitle)}" class="img-zoom w-full h-full object-cover" loading="lazy" />`
               : `<div class="w-full h-full flex items-center justify-center text-xs text-zinc-500 p-4 text-center">${escapeHtml(sp.wikimediaQuery)}</div>`;
@@ -693,7 +693,7 @@
             `;
           }).join('');
 
-          const cols = d.stops.length === 1 ? 'grid-cols-1 max-w-md' : 'grid-cols-1 sm:grid-cols-2';
+          const cols = (d.stops || []).length === 1 ? 'grid-cols-1 max-w-md' : 'grid-cols-1 sm:grid-cols-2';
 
           return `
             <div class="card-surface rounded-3xl p-6 sm:p-8 space-y-6">
@@ -713,7 +713,7 @@
                 `).join('')}
               </ul>
 
-              ${d.stops.length ? `<div class="grid ${cols} gap-4">${stopCards}</div>` : ''}
+              ${(d.stops || []).length ? `<div class="grid ${cols} gap-4">${stopCards}</div>` : ''}
             </div>
           `;
         }).join('');
@@ -750,7 +750,6 @@
 
       try {
         const places = await askGeminiForDestinationSuggestions(activeRegion, filterVal);
-        aiPlacesList = places;
         countLabel.textContent = `${places.length} • ${activeRegion}`;
 
         const dl = document.getElementById('world-places-datalist');
