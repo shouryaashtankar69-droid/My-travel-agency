@@ -1,6 +1,5 @@
-
-const MODEL = 'openai/gpt-oss-20b';
-const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const MODEL = 'gemini-2.5-flash';
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
 const rateBuckets = new Map();
 
@@ -215,12 +214,38 @@ function trimRateBuckets() {
   }
 }
 
-async function groq(payload) {
-  const key = process.env.GROQ_API_KEY;
+/* Convert JSON Schema types to Google's schema format. */
+function geminiSchema(schema) {
+  if (Array.isArray(schema)) {
+    return schema.map(geminiSchema);
+  }
+
+  if (!schema || typeof schema !== 'object') {
+    return schema;
+  }
+
+  const result = {};
+
+  for (const [key, value] of Object.entries(schema)) {
+    if (key === 'additionalProperties') continue;
+
+    if (key === 'type' && typeof value === 'string') {
+      result.type = value.toUpperCase();
+    } else {
+      result[key] = geminiSchema(value);
+    }
+  }
+
+  return result;
+}
+
+/* All Gemini requests go through this function. */
+async function geminiRequest(payload) {
+  const key = process.env.GEMINI_API_KEY;
 
   if (!key) {
     const error = new Error(
-      'The AI service is not set up yet. Add GROQ_API_KEY in Vercel Project Settings, then redeploy.'
+      'Gemini is not set up. Add GEMINI_API_KEY in Vercel Project Settings → Environment Variables, then redeploy.'
     );
     error.status = 503;
     throw error;
@@ -229,135 +254,165 @@ async function groq(payload) {
   let response;
 
   try {
-    response = await fetch(GROQ_URL, {
+    response = await fetch(GEMINI_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${key}`
+        'x-goog-api-key': key
       },
-      body: JSON.stringify({
-        model: MODEL,
-        ...payload
-      }),
-      signal: AbortSignal.timeout(130000)
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(100000)
     });
-  } catch (error) {
-    const timedOut =
-      error?.name === 'TimeoutError' ||
-      error?.name === 'AbortError';
-
-    const wrapped = new Error(
-      timedOut
-        ? 'The AI request took too long. Try a shorter trip or try again.'
-        : 'Could not reach the AI service. Check the connection and try again.'
+  } catch (cause) {
+    const error = new Error(
+      cause?.name === 'TimeoutError' || cause?.name === 'AbortError'
+        ? 'Gemini took too long to reply. Try a shorter trip.'
+        : 'Could not reach Google Gemini. Check the connection and try again.'
     );
 
-    wrapped.status = 504;
-    throw wrapped;
+    error.status = 504;
+    throw error;
   }
 
   const raw = await response.text();
-  let data;
+  let data = {};
 
   try {
     data = raw ? JSON.parse(raw) : {};
   } catch (_) {
     const error = new Error(
-      `The AI service returned an unreadable response (HTTP ${response.status}).`
+      `Gemini returned an unreadable response (HTTP ${response.status}).`
     );
     error.status = 502;
     throw error;
   }
 
   if (!response.ok) {
-    const message =
-      data?.error?.message || 'The request was rejected.';
+    const detail = data?.error?.message || 'The request was rejected.';
+    let message = `Gemini API error (${response.status}): ${detail}`;
 
-    let friendly =
-      `AI service error (HTTP ${response.status}): ${message}`;
-
-    if (response.status === 401 || response.status === 403) {
-      friendly =
-        'The server API key was not accepted. Check GROQ_API_KEY in Vercel.';
+    if (response.status === 400) {
+      message = `Gemini could not accept this request: ${detail}`;
+    } else if (response.status === 401 || response.status === 403) {
+      message = 'Gemini did not accept the API key. Check that GEMINI_API_KEY is correct in Vercel.';
+    } else if (response.status === 404) {
+      message = `The Gemini model ${MODEL} is not available for this API key.`;
+    } else if (response.status === 429) {
+      message = 'Gemini has reached a free-tier rate or daily limit. Wait for the limit to reset, then try again.';
     }
 
-    if (response.status === 404) {
-      friendly =
-        `The selected model (${MODEL}) was not found or is not enabled.`;
-    }
-
-    if (response.status === 429) {
-      friendly =
-        'Groq is temporarily limiting requests. Wait a little and try again. If this keeps happening, the free token limit may be too low for this request.';
-    }
-
-    const error = new Error(friendly);
-    error.status =
-      response.status >= 500 ? 502 : response.status;
-
+    const error = new Error(message);
+    error.status = response.status >= 500 ? 502 : response.status;
     throw error;
   }
 
   return data;
 }
 
-// Smaller web research request to save tokens.
+function candidateText(data) {
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+
+  return parts
+    .filter(part => typeof part.text === 'string' && !part.thought)
+    .map(part => part.text)
+    .join('\n')
+    .trim();
+}
+
+/* Live research using Google's Search grounding. */
 async function researchWeb(prompt) {
-  const data = await groq({
-    messages: [
-      {
-        role: 'system',
-        content:
-          'You are a careful local travel researcher. Search the live web. Prefer official tourism, local government, museums, parks and trusted local sources. Give real place names and direct source URLs. Never invent venues, addresses, prices, hours or travel times. Be honest when information is limited. Keep the answer short and useful.'
-      },
+  const data = await geminiRequest({
+    contents: [
       {
         role: 'user',
-        content: prompt
+        parts: [{ text: prompt }]
       }
     ],
-    tools: [{ type: 'browser_search' }],
-    tool_choice: 'required',
-    reasoning_effort: 'low',
-    temperature: 0.2,
-    max_completion_tokens: 1200
+    tools: [{ googleSearch: {} }],
+    generationConfig: {
+      temperature: 0.2,
+      maxOutputTokens: 2200
+    }
   });
 
-  const result = data?.choices?.[0]?.message?.content;
+  const result = candidateText(data);
 
-  if (typeof result !== 'string' || !result.trim()) {
+  if (!result) {
+    const finish = data?.candidates?.[0]?.finishReason || 'unknown';
+
     const error = new Error(
-      'The web research step returned no readable results. Try again with the state or country included.'
+      `Gemini's research step returned no text (finish reason: ${finish}). Try again with a more exact destination.`
     );
+
     error.status = 502;
     throw error;
   }
 
-  return result.trim().slice(0, 6000);
+  const chunks =
+    data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+
+  const sources = [];
+
+  for (const chunk of chunks) {
+    const web = chunk?.web;
+
+    if (web?.uri && /^https?:\/\//i.test(web.uri)) {
+      sources.push({
+        title: text(web.title || 'Web source', 140),
+        url: web.uri
+      });
+    }
+  }
+
+  const sourceLines = [
+    ...new Map(sources.map(source => [source.url, source])).values()
+  ]
+    .slice(0, 12)
+    .map(source => `- ${source.title}: ${source.url}`);
+
+  return (
+    sourceLines.length
+      ? result + '\n\nGoogle Search sources:\n' + sourceLines.join('\n')
+      : result
+  ).slice(0, 10000);
 }
 
-// Lower output limit for all structured AI responses.
-async function structured(messages, name, schema, maxTokens = 2400) {
-  const data = await groq({
-    messages,
-    temperature: 0.25,
-    reasoning_effort: 'low',
-    max_completion_tokens: maxTokens,
-    response_format: {
-      type: 'json_schema',
-      json_schema: {
-        name,
-        strict: true,
-        schema
-      }
+/* Structured JSON generation for the website. */
+async function structured(messages, name, schema, maxTokens = 4000) {
+  const systemText = messages
+    .filter(message => message.role === 'system')
+    .map(message => message.content)
+    .join('\n\n');
+
+  const contents = messages
+    .filter(message => message.role !== 'system')
+    .map(message => ({
+      role: message.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: String(message.content || '') }]
+    }));
+
+  const data = await geminiRequest({
+    ...(systemText
+      ? { systemInstruction: { parts: [{ text: systemText }] } }
+      : {}),
+    contents,
+    generationConfig: {
+      temperature: 0.25,
+      maxOutputTokens: maxTokens,
+      responseMimeType: 'application/json',
+      responseSchema: geminiSchema(schema)
     }
   });
 
-  const content = data?.choices?.[0]?.message?.content;
+  const content = candidateText(data);
 
-  if (typeof content !== 'string' || !content.trim()) {
+  if (!content) {
+    const finish = data?.candidates?.[0]?.finishReason || 'unknown';
+
     const error = new Error(
-      'The AI service returned an empty plan. Please try again.'
+      `Gemini returned no itinerary data (finish reason: ${finish}). Please try fewer days.`
     );
+
     error.status = 502;
     throw error;
   }
@@ -366,8 +421,9 @@ async function structured(messages, name, schema, maxTokens = 2400) {
     return JSON.parse(content);
   } catch (_) {
     const error = new Error(
-      'The AI service did not return a complete structured plan. Please try again.'
+      'Gemini returned incomplete JSON. Try a shorter trip or try again after a minute.'
     );
+
     error.status = 502;
     throw error;
   }
@@ -534,8 +590,7 @@ function buildItineraryMessages(research, input) {
   ];
 }
 
-// One research call + one itinerary call.
-// Removed the automatic second itinerary call to reduce token use.
+/* One research request + one itinerary request. */
 async function generateTrip(input) {
   const research = await researchWeb(
     buildResearchPrompt(
@@ -550,13 +605,14 @@ async function generateTrip(input) {
     buildItineraryMessages(research, input),
     'dreamworld_itinerary',
     itinerarySchema,
-    2400
+    Math.min(8000, 1600 + input.days * 850)
   );
 
   if (!validatePlan(plan, input.days)) {
     const error = new Error(
       'The plan was incomplete or repeated a place. Try fewer days or add the state and country to the destination.'
     );
+
     error.status = 422;
     throw error;
   }
@@ -600,7 +656,7 @@ async function discoverTrips(input) {
     ],
     'dreamworld_discovery',
     discoverSchema,
-    1800
+    2600
   );
 
   const allowed = new Set(
@@ -663,6 +719,7 @@ async function regenerateDay(input) {
     const error = new Error(
       'The saved trip details are incomplete. Generate or open the trip again, then retry.'
     );
+
     error.status = 400;
     throw error;
   }
@@ -701,7 +758,7 @@ async function regenerateDay(input) {
     ],
     'dreamworld_regenerated_day',
     dayOnlySchema,
-    1400
+    2200
   );
 
   const allowedUrls = new Set(
@@ -746,6 +803,7 @@ async function regenerateDay(input) {
     const error = new Error(
       'The replacement day repeated a place from another day. Try again.'
     );
+
     error.status = 422;
     throw error;
   }
@@ -760,13 +818,14 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     return send(res, 200, {
       ok: true,
-      aiConfigured: Boolean(process.env.GROQ_API_KEY),
+      aiConfigured: Boolean(process.env.GEMINI_API_KEY),
       model: MODEL
     });
   }
 
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST');
+
     return send(res, 405, {
       error: 'Method not allowed.'
     });
