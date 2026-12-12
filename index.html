@@ -54,7 +54,7 @@
       <img id="hero-banner-img" alt="Destination scenery" class="absolute inset-0 w-full h-full object-cover opacity-50 transition-opacity duration-700" />
       <div class="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/10"></div>
       <div class="relative z-10 max-w-3xl">
-        <p class="hero-reveal text-[10px] sm:text-xs font-semibold uppercase tracking-[.25em] text-zinc-300 mb-3">GEMINI AI · WORLDWIDE TRAVEL · WHATSAPP BOOKING</p>
+        <p class="hero-reveal text-[10px] sm:text-xs font-semibold uppercase tracking-[.25em] text-zinc-300 mb-3">GROQ AI · WORLDWIDE TRAVEL · WHATSAPP BOOKING</p>
         <h2 class="hero-reveal text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-white leading-[1.02] mb-4">Design Your World.</h2>
         <p class="hero-reveal text-zinc-300 text-sm sm:text-lg max-w-xl mb-6">Choose any place on Earth. Build your trip, see a clear cost estimate and create a day-by-day travel plan with real destination photos.</p>
         <form id="global-search-form" class="hero-reveal flex flex-col sm:flex-row gap-2 max-w-xl">
@@ -80,7 +80,7 @@
           <label class="flex items-center justify-between text-xs text-zinc-200 bg-zinc-900/80 px-3 py-3 rounded-lg border border-white/5 cursor-pointer"><span>Visa & Travel Insurance</span><input type="checkbox" id="inc-visa" class="accent-white w-4 h-4"></label>
         </div>
       </div>
-      <div class="mt-4 card-surface rounded-2xl px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"><div><label for="cfg-gemini-key" class="text-zinc-300 font-semibold uppercase tracking-wider">Gemini API key</label><p class="text-zinc-500 mt-1">Paste your working key here. It is used by this page only.</p></div><input type="password" id="cfg-gemini-key" autocomplete="off" value="AQ.Ab8RN6JXPksJS1ngD2WED93bkEcGeO3mqO-uqGoP7Q412EqVRg" placeholder="Paste your existing Gemini API key" class="w-full sm:max-w-md bg-zinc-900 text-white px-3 py-2 rounded-lg border border-white/10 focus:border-white focus:outline-none font-mono text-xs"></div>
+      <div class="mt-4 card-surface rounded-2xl px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"><div><label for="cfg-groq-key" class="text-zinc-300 font-semibold uppercase tracking-wider">Groq API key</label><p class="text-zinc-500 mt-1">Paste your Groq key here. It is used by this page only.</p></div><input type="password" id="cfg-groq-key" autocomplete="off" value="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" placeholder="Paste your existing Groq API key" class="w-full sm:max-w-md bg-zinc-900 text-white px-3 py-2 rounded-lg border border-white/10 focus:border-white focus:outline-none font-mono text-xs"></div>
       <p class="text-[11px] text-zinc-500 mt-2">Security note: a key used in a public CodePen page can be seen by visitors. For a public website, use a small server-side API instead.</p>
     </section>
 
@@ -106,8 +106,8 @@
 <script>
 (() => {
   'use strict';
-  // Keep the same model you were already using. Paste your existing key in the key field above.
-  const GEMINI_MODEL = 'gemini-2.5-flash';
+  // Groq Chat Completions API. Model availability can change; this model is listed in Groq's API docs.
+  const GROQ_MODEL = 'openai/gpt-oss-20b';
   const AGENCY_WHATSAPP_NUMBER = '919370221910';
   let currentDestination = 'Tokyo, Japan';
   let activeRegion = 'All';
@@ -119,9 +119,7 @@
   const $ = id => document.getElementById(id);
   const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
 
-  function getActiveGeminiKey() {
-    return $('cfg-gemini-key').value.trim();
-  }
+  function getActiveGroqKey() { return $('cfg-groq-key').value.trim(); }
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   }
@@ -132,68 +130,56 @@
       const first = cleaned.indexOf('{');
       const last = cleaned.lastIndexOf('}');
       if (first >= 0 && last > first) return JSON.parse(cleaned.slice(first, last + 1));
-      throw new Error('Gemini replied, but the answer was not valid JSON. Please try again.');
+      throw new Error('Groq replied, but the answer was not valid JSON. Please try again.');
     }
   }
-  function friendlyApiError(data, status) {
-    const message = data?.error?.message || `Gemini request failed (HTTP ${status}).`;
-    if (status === 400) return `Gemini rejected the request: ${message}`;
-    if (status === 401 || status === 403) return `Gemini could not use this API key (HTTP ${status}): ${message} Check that the key is copied fully and that the Gemini API is enabled for its Google project.`;
-    if (status === 404) return `The model or API address was not found (HTTP 404): ${message} Check whether ${GEMINI_MODEL} is available to your Google project.`;
-    if (status === 429) return `Gemini rate limit or quota reached (HTTP 429): ${message} Wait a little and try again.`;
-    if (status >= 500) return `Google's Gemini service had a problem (HTTP ${status}). Please try again shortly.`;
+  function friendlyGroqError(data, status) {
+    const message = data?.error?.message || `Groq request failed (HTTP ${status}).`;
+    if (status === 401 || status === 403) return `Groq rejected this API key (HTTP ${status}): ${message} Check that you copied the full key from Groq Console.`;
+    if (status === 404) return `Groq could not find the model (HTTP 404): ${message}`;
+    if (status === 429) return `Groq free-tier limit reached (HTTP 429): ${message} Wait for the limit to reset, then try again.`;
+    if (status >= 500) return `Groq's service had a problem (HTTP ${status}). Please try again shortly.`;
     return message;
   }
-  async function callGeminiPrompt({prompt, temperature = 0.85}) {
-    const key = getActiveGeminiKey();
-    if (!key) throw new Error('Paste your Gemini API key in the Gemini API key box above before generating.');
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+  async function callGroqPrompt({prompt, temperature = 0.85}) {
+    const key = getActiveGroqKey();
+    if (!key) throw new Error('Paste your Groq API key in the Groq API key box above before generating.');
     let response;
     try {
-      response = await fetch(url, {
-        method: 'POST',
-        mode: 'cors',
-        headers: {'Content-Type':'application/json', 'x-goog-api-key':key},
+      response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST', mode: 'cors',
+        headers: {'Content-Type':'application/json', 'Authorization':`Bearer ${key}`},
         body: JSON.stringify({
-          contents: [{role:'user', parts:[{text:prompt}]}],
-          generationConfig: {temperature, responseMimeType:'application/json'}
+          model: GROQ_MODEL,
+          messages: [{role:'system', content:'Return only valid JSON. Do not use markdown fences or add commentary.'},{role:'user', content:prompt}],
+          temperature,
+          response_format: {type:'json_object'}
         })
       });
     } catch (err) {
-      throw new Error('Could not reach the Gemini API. Check your internet connection, then try again. Browser detail: ' + (err?.message || 'Network request failed'));
+      throw new Error('Could not reach Groq. Check your internet connection. Browser detail: ' + (err?.message || 'Network request failed'));
     }
-
-    // Read the body as text first. This avoids the confusing "Unexpected token T" error
-    // when a network page, proxy page, or other non-JSON response is returned.
     const responseText = await response.text();
     let data;
-    try {
-      data = responseText ? JSON.parse(responseText) : {};
-    } catch (_) {
+    try { data = responseText ? JSON.parse(responseText) : {}; }
+    catch (_) {
       const preview = responseText.replace(/\s+/g, ' ').slice(0, 180);
-      throw new Error(`Gemini did not return JSON (HTTP ${response.status}, ${response.headers.get('content-type') || 'unknown content type'}). The server returned: ${preview || '[empty response]'}. This is a network/API response problem, not an itinerary-format problem.`);
+      throw new Error(`Groq did not return JSON (HTTP ${response.status}). Server response: ${preview || '[empty response]'}`);
     }
-
-    if (!response.ok) throw new Error(friendlyApiError(data, response.status));
-    const rawText = data?.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || '';
-    if (!rawText) {
-      const reason = data?.promptFeedback?.blockReason;
-      throw new Error(reason ? `Gemini blocked this request (${reason}). Try changing the destination or prompt.` : 'Gemini returned an empty answer. Please try again.');
-    }
-    try {
-      return parseJsonFromModelText(rawText);
-    } catch (err) {
-      throw new Error('Gemini connected, but its reply was not valid itinerary JSON. Tap Generate Itinerary again. Details: ' + err.message);
-    }
+    if (!response.ok) throw new Error(friendlyGroqError(data, response.status));
+    const rawText = data?.choices?.[0]?.message?.content || '';
+    if (!rawText) throw new Error('Groq returned an empty answer. Please try again.');
+    try { return parseJsonFromModelText(rawText); }
+    catch (err) { throw new Error('Groq connected, but its reply was not valid JSON. Try again. Details: ' + err.message); }
   }
 
-  async function askGeminiForFullItinerary({dest, origin, days, nights, hotel, cabin, headCount, startDateStr, addonsText, runNonce}) {
+  async function askGroqForFullItinerary({dest, origin, days, nights, hotel, cabin, headCount, startDateStr, addonsText, runNonce}) {
     const prompt = `You are a travel planner for DREAMWORLDHOLIDAYS. Create a useful, realistic ${days}-day (${nights}-night) itinerary for ${JSON.stringify(dest)}, departing from and returning to ${JSON.stringify(origin)}. Request ID: ${runNonce}. Travelers: ${headCount}. Flight cabin: ${cabin}. Hotel: ${hotel}. Inclusions: ${addonsText}. Departure date: ${startDateStr || 'Flexible'}. Use real places, neighborhoods and sights in this destination. Do not invent places. Spread the activities sensibly across the days and avoid impossible travel times. Include 3 or 4 stops per day when suitable. Return ONLY valid JSON in this shape: {"headline":"Short trip title","editorialIntro":"A short destination-specific introduction","heroWikimediaQuery":"A clear Wikimedia Commons photo search phrase for this destination","days":[{"dayNumber":1,"dayBadge":"DAY 01","dayTitle":"Day title","notes":["Useful travel note"],"stops":[{"stopTitle":"Real place name","locationTag":"Area or district","timeOfDay":"Morning","description":"What to do here","wikimediaQuery":"Specific place name photography","photoCaption":"Short photo caption"}]}]}`;
-    return callGeminiPrompt({prompt, temperature:0.85});
+    return callGroqPrompt({prompt, temperature:0.85});
   }
-  async function askGeminiForDestinationSuggestions(region, filterText) {
+  async function askGroqForDestinationSuggestions(region, filterText) {
     const prompt = `Suggest 12 real travel destinations (countries and/or cities) for the region ${JSON.stringify(region)}${filterText ? ` related to ${JSON.stringify(filterText)}` : ''}. For each, write a distinct short blurb and 3 to 5 real places to visit. Return ONLY valid JSON: {"places":[{"destination":"City or Country","region":"Region","blurb":"Short description","subPlaces":["Place 1","Place 2","Place 3"]}]}`;
-    const result = await callGeminiPrompt({prompt, temperature:0.8});
+    const result = await callGroqPrompt({prompt, temperature:0.8});
     return Array.isArray(result.places) ? result.places : [];
   }
 
@@ -305,9 +291,9 @@
   function showItineraryError(message) {
     $('itin-status').textContent = 'Itinerary could not be created.';
     $('itinerary-list').innerHTML = `<div class="card-surface rounded-3xl p-6 sm:p-8 space-y-4"><p class="text-sm font-semibold text-white">${escapeHtml(message)}</p><button type="button" id="retry-itinerary" class="bg-white text-black text-xs font-bold px-5 py-3 rounded-full">Try Again</button></div>`;
-    $('retry-itinerary').addEventListener('click', () => runGeminiItinerary(false));
+    $('retry-itinerary').addEventListener('click', () => runGroqItinerary(false));
   }
-  async function runGeminiItinerary(shouldScroll = false) {
+  async function runGroqItinerary(shouldScroll = false) {
     const seq = ++itinerarySeq;
     usedPhotoUrlsGlobal.clear();
     const container = $('itinerary-list');
@@ -329,9 +315,9 @@
     status.textContent = `Creating your ${days}-day ${currentDestination} trip...`;
     container.innerHTML = '<div class="card-surface rounded-2xl p-6 text-sm text-zinc-300">Building your itinerary. This may take a little while while we find photos.</div>';
     try {
-      const ai = await askGeminiForFullItinerary({dest:currentDestination,origin,days,nights:days-1,hotel,cabin,headCount,startDateStr,addonsText:latestPricingSummary?.addonsText || '',runNonce:`${Date.now()}-${seq}`});
+      const ai = await askGroqForFullItinerary({dest:currentDestination,origin,days,nights:days-1,hotel,cabin,headCount,startDateStr,addonsText:latestPricingSummary?.addonsText || '',runNonce:`${Date.now()}-${seq}`});
       if (seq !== itinerarySeq) return;
-      if (!Array.isArray(ai.days) || !ai.days.length) throw new Error('Gemini returned an itinerary without any days. Please try again.');
+      if (!Array.isArray(ai.days) || !ai.days.length) throw new Error('Groq returned an itinerary without any days. Please try again.');
       status.textContent = 'Finding destination photos...';
       const heroUrl = await fetchWikimediaCommonsPhoto(ai.heroWikimediaQuery || currentDestination);
       if (seq !== itinerarySeq) return;
@@ -381,9 +367,9 @@
     const countLabel = $('atlas-count-label');
     const filterVal = $('atlas-filter').value.trim();
     countLabel.textContent = `Loading ${activeRegion} destinations...`;
-    grid.innerHTML = '<div class="card-surface rounded-2xl p-5 text-xs text-zinc-400">Asking Gemini for destination ideas...</div>';
+    grid.innerHTML = '<div class="card-surface rounded-2xl p-5 text-xs text-zinc-400">Asking Groq for destination ideas...</div>';
     try {
-      const places = await askGeminiForDestinationSuggestions(activeRegion,filterVal);
+      const places = await askGroqForDestinationSuggestions(activeRegion,filterVal);
       countLabel.textContent = `${places.length} destinations · ${activeRegion}`;
       $('world-places-datalist').innerHTML = places.map(place=>`<option value="${escapeHtml(place.destination)}"></option>`).join('');
       if (!places.length) {grid.innerHTML='<p class="text-sm text-zinc-400">No places came back. Try another search.</p>';return;}
@@ -407,20 +393,20 @@
     currentDestination = destination;
     $('destination-search').value = destination;
     updatePricing();
-    if (generateNow) runGeminiItinerary(true);
+    if (generateNow) runGroqItinerary(true);
     else $('top').scrollIntoView({behavior:'smooth'});
   }
 
   $('refresh-atlas-btn').addEventListener('click',loadAiWorldSuggestions);
   $('atlas-filter').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loadAiWorldSuggestions();}});
   $('region-tabs').addEventListener('click',event=>{const button=event.target.closest('[data-region]');if(button)filterRegion(button.dataset.region);});
-  $('generate-itin-btn').addEventListener('click',()=>runGeminiItinerary(false));
+  $('generate-itin-btn').addEventListener('click',()=>runGroqItinerary(false));
   $('global-search-form').addEventListener('submit',event=>{event.preventDefault();const value=$('destination-search').value.trim();if(value)selectDestination(value,true);});
   ['cfg-origin','cfg-date','cfg-days','cfg-adults','cfg-children','cfg-cabin','cfg-hotel','inc-transfers','inc-meals','inc-tours','inc-visa'].forEach(id=>{
     $(id).addEventListener('input',updatePricing);
     $(id).addEventListener('change',updatePricing);
   });
-  $('cfg-gemini-key').addEventListener('change',()=>{$('itin-status').textContent='API key entered. You can now generate an itinerary.';});
+  $('cfg-groq-key').addEventListener('change',()=>{$('itin-status').textContent='API key entered. You can now generate an itinerary.';});
 
   function startPage() {
     updatePricing();
@@ -435,8 +421,8 @@
       document.querySelectorAll('.hero-reveal').forEach(el=>el.style.opacity='1');
     }
     // Load destination cards only when a key is present, so the page itself opens without an API error.
-    if (getActiveGeminiKey()) loadAiWorldSuggestions();
-    else $('atlas-count-label').textContent='Paste your Gemini API key above to load AI destination ideas.';
+    if (getActiveGroqKey()) loadAiWorldSuggestions();
+    else $('atlas-count-label').textContent='Paste your Groq API key above to load AI destination ideas.';
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',startPage);
   else startPage();
