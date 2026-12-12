@@ -55,6 +55,8 @@
       days: Number($('days-input').value), people: pax(), hotel: $('hotel-input').value,
       cabin: $('cabin-input').value, date: $('date-input').value,
       style: $('travel-style').value, pace: $('travel-pace').value,
+      sightseeingCount: Math.min(7, Math.max(2, Number($('sightseeing-count').value) || 4)),
+      sightseeingStrict: $('sightseeing-strict').checked,
       adults: Number($('adults-input').value), children: Number($('children-input').value),
       budget: Number($('budget-input').value) || 0,
       interests: interests(),
@@ -111,14 +113,15 @@
     $('itinerary-status').textContent = 'The plan was not created.';
   }
 
-  function validateClientPlan(plan, days) {
+  function validateClientPlan(plan, days, sightseeingCount, sightseeingStrict) {
     if (!plan || !Array.isArray(plan.days) || plan.days.length !== days) return false;
     const seen = new Set();
     for (let i = 0; i < plan.days.length; i += 1) {
       const day = plan.days[i];
       if (!Array.isArray(day.stops) || Number(day.dayNumber) !== i + 1) return false;
-      for (const stop of day.stops) {
-        const name = String(stop.stopTitle || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      if (sightseeingStrict && day.stops.length !== sightseeingCount) return false;
+      if (!sightseeingStrict && day.stops.length > sightseeingCount) return false;
+      for (const stop of day.stops) {        const name = String(stop.stopTitle || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
         if (!name || seen.has(name)) return false;
         seen.add(name);
       }
@@ -219,11 +222,12 @@
         destination, origin: options.origin, days: options.days, people: options.people,
         hotel: options.hotel, cabin: options.cabin, date: options.date,
         style: options.style, pace: options.pace, budget: options.budget,
+        sightseeingCount: options.sightseeingCount, sightseeingStrict: options.sightseeingStrict,
         interests: options.interests, addons: options.addons
       });
       lastPlan = result.plan;
       researchDossier = result.researchDossier || '';
-      if (!validateClientPlan(lastPlan, options.days)) throw new Error('The server returned a plan that did not pass the final checks. Please try again.');
+      if (!validateClientPlan(lastPlan, options.days, options.sightseeingCount, options.sightseeingStrict)) throw new Error('The plan did not match your daily sightseeing count or failed the final checks. Please try again.');
       setProgress(2, 'Step 2 of 3 · Building your day-by-day route...');
       setProgress(3, 'Step 3 of 3 · Finding photos for the real places...');
       await loadPhotos(lastPlan, (done, total) => {
@@ -242,9 +246,7 @@
       button.disabled = false;
       button.textContent = 'Generate itinerary';
     }
-  }
-
-  function renderItinerary(plan) {
+  }  function renderItinerary(plan) {
     const safeSources = (Array.isArray(plan.sources) ? plan.sources : []).filter(source => safeUrl(source.url)).slice(0, 8);
     const notes = (Array.isArray(plan.travelNotes) ? plan.travelNotes : []).map(note => '<li>' + escapeHtml(note) + '</li>').join('');
     const sourceLinks = safeSources.map(source => '<a href="' + escapeHtml(safeUrl(source.url)) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(source.title || 'Source') + ' ↗</a>').join('');
@@ -274,7 +276,9 @@
         return '<article class="stop-card"><div class="photo-frame">' + image + '<span class="time-chip">' + escapeHtml(stop.timeOfDay || 'Flexible') + '</span></div><div class="stop-content"><div class="stop-area">' + escapeHtml(stop.locationTag || destination) + '</div><h4>' + escapeHtml(stop.stopTitle) + '</h4><div class="stop-duration">' + escapeHtml(stop.duration || 'Time to explore') + '</div><p>' + escapeHtml(stop.description || '') + '</p><div class="stop-actions"><a href="' + escapeHtml(mapUrl) + '" target="_blank" rel="noopener noreferrer">Open in Maps ↗</a>' + (sourceUrl ? '<a class="source" href="' + escapeHtml(sourceUrl) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>' : '') + '<button type="button" data-stop-action="up" data-day="' + dayIndex + '" data-stop="' + stopIndex + '" aria-label="Move stop up">↑</button><button type="button" data-stop-action="down" data-day="' + dayIndex + '" data-stop="' + stopIndex + '" aria-label="Move stop down">↓</button><button type="button" data-stop-action="remove" data-day="' + dayIndex + '" data-stop="' + stopIndex + '">Remove</button></div></div></article>';
       }).join('');
       const route = googleDayRoute(day);
-      html += '<section class="card day-card"><div class="day-head"><div><div class="day-number">' + escapeHtml(day.dayBadge || ('DAY ' + String(day.dayNumber).padStart(2, '0'))) + '</div><h3>' + escapeHtml(day.dayTitle || ('Day ' + day.dayNumber)) + '</h3><div class="day-area">' + escapeHtml(day.areaLabel || '') + '</div></div><div class="day-count">' + (day.stops || []).length + ' stops</div></div>';
+      const dailyCount = (day.stops || []).length;
+      const countLabel = dailyCount + ' / ' + currentOptions().sightseeingCount + ' places';
+      html += '<section class="card day-card"><div class="day-head"><div><div class="day-number">' + escapeHtml(day.dayBadge || ('DAY ' + String(day.dayNumber).padStart(2, '0'))) + '</div><h3>' + escapeHtml(day.dayTitle || ('Day ' + day.dayNumber)) + '</h3><div class="day-area">' + escapeHtml(day.areaLabel || '') + '</div></div><div class="day-count">' + countLabel + '</div></div>';
       if (day.notes?.length) html += '<ul class="day-notes">' + day.notes.map(note => '<li>' + escapeHtml(note) + '</li>').join('') + '</ul>';
       if (stops) html += '<div class="stops-grid">' + stops + '</div>';
       if (!stops) html += '<p class="context">A slower day with free time. No extra attraction has been added just to fill the schedule.</p>';
@@ -338,9 +342,7 @@
     if (days.length) lines.push('', 'Draft itinerary:', ...days.map(day => day.dayBadge + ': ' + day.dayTitle));
     const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
     $('book-button').href = url; $('nav-book').href = url;
-  }
-
-  function getSavedTrips() {
+  }  function getSavedTrips() {
     try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); }
     catch (_) { return []; }
   }
@@ -384,6 +386,8 @@
       $('date-input').value = item.options.date || '';
       $('travel-style').value = item.options.style || 'Balanced';
       $('travel-pace').value = item.options.pace || 'Balanced';
+      $('sightseeing-count').value = String(item.options.sightseeingCount || 4);
+      $('sightseeing-strict').checked = item.options.sightseeingStrict !== false;
       $('budget-input').value = item.options.budget || '';
       document.querySelectorAll('[data-interest]').forEach(input => { input.checked = (item.options.interests || []).includes(input.value); });
     }
@@ -464,9 +468,7 @@
     $('compare-box').classList.remove('hidden');
     $('compare-box').innerHTML = '<div class="compare-head"><div><div class="eyebrow">Your shortlist</div><h3>Compare places.</h3></div><button class="btn" type="button" id="clear-compare">Clear</button></div><div class="compare-grid">' + entries.map(item => '<article class="mini-card"><strong>' + escapeHtml(item.name) + '</strong><p>' + escapeHtml(item.region) + '</p><p>' + escapeHtml(item.desc) + '</p><div class="destination-tags">' + item.tags.map(tag => '<span>' + escapeHtml(tag) + '</span>').join('') + '</div></article>').join('') + '</div>';
     $('clear-compare').addEventListener('click', () => { comparePlaces = []; renderCompare(); renderDirectory(); });
-  }
-
-  async function findMyEscape() {
+  }  async function findMyEscape() {
     const button = $('find-escape-button');
     button.disabled = true; button.textContent = 'Finding places...';
     $('escape-results').innerHTML = '<div class="card itinerary-empty"><h3>Looking for your kind of trip.</h3><p>We are checking destinations against your budget, travel month and interests.</p></div>';
@@ -502,6 +504,7 @@
       const options = currentOptions();
       const result = await callApi('regenerateDay', {
         destination, dayIndex: index, pace: options.pace, interests: options.interests,
+        sightseeingCount: options.sightseeingCount, sightseeingStrict: options.sightseeingStrict,
         researchDossier, plan: lastPlan
       });
       lastPlan.days[index] = result.day;
@@ -574,7 +577,7 @@
   $('destination-form').addEventListener('submit', event => { event.preventDefault(); destination = $('destination-input').value.trim(); updateCosts(); generateItinerary(true); });
   $('generate-button').addEventListener('click', () => generateItinerary(false));
   $('days-input').addEventListener('input', updateCosts);
-  ['origin-input','date-input','adults-input','children-input','cabin-input','hotel-input','transfer-check','meal-check','tour-check','visa-check','travel-style','travel-pace','budget-input'].forEach(id => {
+  ['origin-input','date-input','adults-input','children-input','cabin-input','hotel-input','transfer-check','meal-check','tour-check','visa-check','travel-style','travel-pace','sightseeing-count','sightseeing-strict','budget-input'].forEach(id => {
     $(id).addEventListener('input', updateCosts); $(id).addEventListener('change', updateCosts);
   });
   document.querySelectorAll('[data-interest]').forEach(input => input.addEventListener('change', updateCosts));
@@ -603,7 +606,7 @@
   function start() {
     $('year').textContent = new Date().getFullYear();
     updateCosts(); renderDirectory(); renderSavedTrips(); renderCompare(); checkApi();
-    $('hero-photo').src = 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2000&q=85';
+    $('hero-photo').src = 'https://images.unsplash.com/photo-1500530854747-b586d89ba3ee?auto=format&fit=crop&w=2000&q=85';
     if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       gsap.set('#pre-name', { opacity: 0, y: 8 });
       gsap.timeline().to('#pre-name', { opacity: 1, y: 0, duration: .55, delay: .18 }).to('#preloader', { yPercent: -105, duration: .8, ease: 'power4.inOut', delay: .25 }).from('.hero-content > *', { opacity: 0, y: 18, stagger: .1, duration: .55, ease: 'power2.out' }, '-=.25');
@@ -612,4 +615,4 @@
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-})();
+})();$('hero-photo').src = 'https://images.unsplash.com/photo-150053085697-b586d89ba3ee?auto=format&fit=crop&w=2000&q=85';
