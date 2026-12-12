@@ -28,6 +28,12 @@
     .field{width:100%;background:#18181b;color:#fff;padding:10px 13px;border:1px solid rgba(255,255,255,.1);border-radius:12px;font-size:13px;outline:none}
     .field:focus{border-color:#fff}.field option{background:#18181b}
     .eyebrow{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#71717a}
+    *,*::before,*::after{box-sizing:border-box}
+    img,svg,video,canvas{max-width:100%}
+    .section-title{overflow-wrap:anywhere;word-break:normal}
+    main,section,header,footer{min-width:0}
+    .grid>*{min-width:0}
+    @media(max-width:640px){.section-title{font-size:clamp(25px,7vw,34px);line-height:1.12}#prices h3,#itinerary h3{max-width:100%}}
     .section-title{font-size:clamp(25px,4vw,38px);font-weight:850;line-height:1.08;letter-spacing:-.055em}
     .photo-placeholder{background:linear-gradient(135deg,#18181b,#09090b);display:flex;align-items:center;justify-content:center;color:#71717a;text-align:center;padding:18px;font-size:12px}
     button:disabled{opacity:.55;cursor:not-allowed}
@@ -141,12 +147,12 @@
   async function callGeminiPrompt({prompt, temperature = 0.85}) {
     const key = getActiveGeminiKey();
     if (!key) throw new Error('Paste your Gemini API key in the Gemini API key box above before generating.');
-    // IMPORTANT: This is a normal URL template string. Do not wrap it in Markdown link syntax.
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
     let response;
     try {
       response = await fetch(url, {
         method: 'POST',
+        mode: 'cors',
         headers: {'Content-Type':'application/json', 'x-goog-api-key':key},
         body: JSON.stringify({
           contents: [{role:'user', parts:[{text:prompt}]}],
@@ -154,16 +160,31 @@
         })
       });
     } catch (err) {
-      throw new Error('Could not connect to Gemini. Check your internet connection and try again. Details: ' + err.message);
+      throw new Error('Could not reach the Gemini API. Check your internet connection, then try again. Browser detail: ' + (err?.message || 'Network request failed'));
     }
-    const data = await response.json().catch(() => ({}));
+
+    // Read the body as text first. This avoids the confusing "Unexpected token T" error
+    // when a network page, proxy page, or other non-JSON response is returned.
+    const responseText = await response.text();
+    let data;
+    try {
+      data = responseText ? JSON.parse(responseText) : {};
+    } catch (_) {
+      const preview = responseText.replace(/\s+/g, ' ').slice(0, 180);
+      throw new Error(`Gemini did not return JSON (HTTP ${response.status}, ${response.headers.get('content-type') || 'unknown content type'}). The server returned: ${preview || '[empty response]'}. This is a network/API response problem, not an itinerary-format problem.`);
+    }
+
     if (!response.ok) throw new Error(friendlyApiError(data, response.status));
-    const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+    const rawText = data?.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || '';
     if (!rawText) {
       const reason = data?.promptFeedback?.blockReason;
       throw new Error(reason ? `Gemini blocked this request (${reason}). Try changing the destination or prompt.` : 'Gemini returned an empty answer. Please try again.');
     }
-    return parseJsonFromModelText(rawText);
+    try {
+      return parseJsonFromModelText(rawText);
+    } catch (err) {
+      throw new Error('Gemini connected, but its reply was not valid itinerary JSON. Tap Generate Itinerary again. Details: ' + err.message);
+    }
   }
 
   async function askGeminiForFullItinerary({dest, origin, days, nights, hotel, cabin, headCount, startDateStr, addonsText, runNonce}) {
